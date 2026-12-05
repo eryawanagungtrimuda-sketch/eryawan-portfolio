@@ -46,14 +46,13 @@ function containsCampaignMetadata(text: string, values: Array<string | null | un
 function hasPackageScopeConflict(text: string, packageId: string | null) {
   const output = text.toLocaleLowerCase('id-ID');
   if (packageId === 'opsi-1') {
-    return /\b(termasuk|mencakup|disertai|beserta)\b.{0,50}\b(pemodelan 3d|3d modeling|render 3d|gambar kerja teknis)\b/.test(output);
+    return /\b(mencakup|disertai|beserta)\b.{0,50}\b(pemodelan 3d|3d modeling|render 3d|gambar kerja teknis)\b/.test(output)
+      || /(?<!tidak )\btermasuk\b.{0,50}\b(pemodelan 3d|3d modeling|render 3d|gambar kerja teknis)\b/.test(output);
   }
   if (packageId === 'opsi-2') {
-    return /\b(gambar kerja)\b.{0,40}\b(termasuk|disertakan|akan diberikan|sudah termasuk)\b/.test(output)
-      || /\b(termasuk|disertakan|akan diberikan|sudah termasuk)\b.{0,40}\b(gambar kerja)\b/.test(output);
+    return /\bgambar kerja\s+(?:juga\s+)?(?:sudah\s+)?(?:termasuk|disertakan|akan diberikan)\b/.test(output)
+      || /\b(?:sudah termasuk|mencakup|disertakan|akan diberikan)\b.{0,40}\bgambar kerja\b/.test(output);
   }
-  if (packageId === 'opsi-3' && /\b(gambar kerja arsitektur)\b/.test(output)) return true;
-  if (packageId === 'opsi-4' && /\b(gambar kerja interior)\b/.test(output)) return true;
   return false;
 }
 
