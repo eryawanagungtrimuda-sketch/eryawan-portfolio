@@ -7,9 +7,7 @@ type InquiryRow = {
   id: string;
   nama: string;
   perusahaan: string | null;
-  email: string | null;
-  whatsapp: string | null;
-  paket_id: string | null;
+   paket_id: string | null;
   jenis_kebutuhan: string;
   jenis_proyek: string | null;
   lokasi_project: string | null;
@@ -27,7 +25,7 @@ type InquiryRow = {
   utm_content: string | null;
 };
 
-const selectColumns = 'id,nama,perusahaan,email,whatsapp,paket_id,jenis_kebutuhan,jenis_proyek,lokasi_project,estimasi_luas,tahap_project,timeline,budget_range,kebutuhan_utama,status_file,status,source,utm_source,utm_medium,utm_campaign,utm_content';
+const selectColumns = 'id,nama,perusahaan,paket_id,jenis_kebutuhan,jenis_proyek,lokasi_project,estimasi_luas,tahap_project,timeline,budget_range,kebutuhan_utama,status_file,status,source,utm_source,utm_medium,utm_campaign,utm_content';
 
 function safeValue(value: string | null | undefined) {
   const v = typeof value === 'string' ? value.trim() : '';
@@ -94,6 +92,7 @@ Aturan untuk draft proposal:
 - Paket yang dipilih adalah acuan utama untuk lingkup layanan.
 - Sumber, medium, kampanye, dan konten promosi adalah konteks internal tambahan. Gunakan hanya jika selaras dengan brief; jangan menganggap nama kampanye sebagai bukti kebutuhan, jenis proyek, budget, atau preferensi calon klien.
 - Jangan menyebut metadata UTM atau istilah tracking dalam proposal maupun balasan WhatsApp.
+- Jangan meminta atau mengulang informasi kontak yang tidak diperlukan; data email dan nomor WhatsApp tidak perlu dikirim ke AI untuk menyusun isi.
 
 Struktur wajib untuk draft proposal:
 1. Judul
@@ -122,9 +121,7 @@ Aturan khusus untuk followUpMessage:
 Data inquiry:
 - Nama: ${safeValue(data.nama)}
 - Perusahaan / Brand / Instansi: ${safeValue(data.perusahaan)}
-- Email: ${safeValue(data.email)}
-- WhatsApp: ${safeValue(data.whatsapp)}
-- Jenis kebutuhan: ${safeValue(data.jenis_kebutuhan)}
+ - Jenis kebutuhan: ${safeValue(data.jenis_kebutuhan)}
 - Jenis proyek: ${safeValue(data.jenis_proyek)}
 - Paket yang diminati: ${selectedPackageLabel}
 - Catatan layanan: ${selectedPackageNote}
