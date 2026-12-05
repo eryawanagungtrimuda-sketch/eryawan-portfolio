@@ -7,7 +7,7 @@ type InquiryRow = {
   id: string;
   nama: string;
   perusahaan: string | null;
-   paket_id: string | null;
+  paket_id: string | null;
   jenis_kebutuhan: string;
   jenis_proyek: string | null;
   lokasi_project: string | null;
