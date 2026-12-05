@@ -21,9 +21,13 @@ type InquiryRow = {
   status_file: string | null;
   status: string;
   source: string;
+  utm_source: string | null;
+  utm_medium: string | null;
+  utm_campaign: string | null;
+  utm_content: string | null;
 };
 
-const selectColumns = 'id,nama,perusahaan,email,whatsapp,paket_id,jenis_kebutuhan,jenis_proyek,lokasi_project,estimasi_luas,tahap_project,timeline,budget_range,kebutuhan_utama,status_file,status,source';
+const selectColumns = 'id,nama,perusahaan,email,whatsapp,paket_id,jenis_kebutuhan,jenis_proyek,lokasi_project,estimasi_luas,tahap_project,timeline,budget_range,kebutuhan_utama,status_file,status,source,utm_source,utm_medium,utm_campaign,utm_content';
 
 function safeValue(value: string | null | undefined) {
   const v = typeof value === 'string' ? value.trim() : '';
@@ -87,6 +91,9 @@ Aturan untuk draft proposal:
 - Jangan mengarang layanan berlebihan.
 - Untuk informasi yang memang penting tetapi belum tersedia, gunakan frasa yang wajar seperti perlu dikonfirmasi.
 - Gunakan hanya informasi dari inquiry. Jangan mengisi kekosongan dengan asumsi.
+- Paket yang dipilih adalah acuan utama untuk lingkup layanan.
+- Sumber, medium, kampanye, dan konten promosi adalah konteks internal tambahan. Gunakan hanya jika selaras dengan brief; jangan menganggap nama kampanye sebagai bukti kebutuhan, jenis proyek, budget, atau preferensi calon klien.
+- Jangan menyebut metadata UTM atau istilah tracking dalam proposal maupun balasan WhatsApp.
 
 Struktur wajib untuk draft proposal:
 1. Judul
@@ -130,6 +137,10 @@ Data inquiry:
 - Kebutuhan utama: ${safeValue(data.kebutuhan_utama)}
 - Status inquiry: ${safeValue(data.status)}
 - Sumber inquiry: ${safeValue(data.source)}
+- Sumber promosi (konteks internal): ${safeValue(data.utm_source)}
+- Medium promosi (konteks internal): ${safeValue(data.utm_medium)}
+- Kampanye promosi (konteks internal): ${safeValue(data.utm_campaign)}
+- Konten promosi (konteks internal): ${safeValue(data.utm_content)}
 
 Output wajib berupa JSON valid tanpa teks tambahan:
 {"draft":"...","followUpMessage":"..."}`;
