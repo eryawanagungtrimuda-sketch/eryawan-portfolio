@@ -36,6 +36,27 @@ function normalizeText(value: string) {
   return value.replace(/\r\n/g, '\n').trim();
 }
 
+function containsCampaignMetadata(text: string, values: Array<string | null | undefined>) {
+  const normalizedOutput = text.toLocaleLowerCase('id-ID');
+  return values
+    .filter((value): value is string => typeof value === 'string' && value.trim().length >= 4)
+    .some((value) => normalizedOutput.includes(value.trim().toLocaleLowerCase('id-ID')));
+}
+
+function hasPackageScopeConflict(text: string, packageId: string | null) {
+  const output = text.toLocaleLowerCase('id-ID');
+  if (packageId === 'opsi-1') {
+    return /\b(termasuk|mencakup|disertai|beserta)\b.{0,50}\b(pemodelan 3d|3d modeling|render 3d|gambar kerja teknis)\b/.test(output);
+  }
+  if (packageId === 'opsi-2') {
+    return /\b(gambar kerja)\b.{0,40}\b(termasuk|disertakan|akan diberikan|sudah termasuk)\b/.test(output)
+      || /\b(termasuk|disertakan|akan diberikan|sudah termasuk)\b.{0,40}\b(gambar kerja)\b/.test(output);
+  }
+  if (packageId === 'opsi-3' && /\b(gambar kerja arsitektur)\b/.test(output)) return true;
+  if (packageId === 'opsi-4' && /\b(gambar kerja interior)\b/.test(output)) return true;
+  return false;
+}
+
 async function getAuthedSupabase(request: Request) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -167,11 +188,40 @@ Output wajib berupa JSON valid dengan dua string: draft dan followUpMessage. Jan
     const outputText = result.output_text || result.output?.[0]?.content?.[0]?.text || '';
     const raw = normalizeText(String(outputText)).replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
 
-    let parsed: { draft?: string; followUpMessage?: string } | null = null;
+    let parsed: unknown = null;
     try { parsed = JSON.parse(raw); } catch { parsed = null; }
-    if (!parsed?.draft?.trim()) return NextResponse.json({ error: 'Draft proposal belum berhasil dibuat. Silakan coba lagi.' }, { status: 502 });
 
-    return NextResponse.json({ draft: normalizeText(parsed.draft), followUpMessage: normalizeText(parsed.followUpMessage || '') });
+    if (
+      !parsed ||
+      typeof parsed !== 'object' ||
+      typeof (parsed as { draft?: unknown }).draft !== 'string' ||
+      typeof (parsed as { followUpMessage?: unknown }).followUpMessage !== 'string'
+    ) {
+      return NextResponse.json({ error: 'Draft proposal belum berhasil dibuat. Silakan coba lagi.' }, { status: 502 });
+    }
+
+    const draft = normalizeText((parsed as { draft: string }).draft);
+    const followUpMessage = normalizeText((parsed as { followUpMessage: string }).followUpMessage);
+    if (!draft || !followUpMessage) {
+      return NextResponse.json({ error: 'Draft proposal belum berhasil dibuat. Silakan coba lagi.' }, { status: 502 });
+    }
+
+    const campaignValues = [data.utm_source, data.utm_medium, data.utm_campaign, data.utm_content];
+    if (
+      containsCampaignMetadata(draft, campaignValues) ||
+      containsCampaignMetadata(followUpMessage, campaignValues)
+    ) {
+      return NextResponse.json({ error: 'Draft perlu dibuat ulang setelah pemeriksaan admin.' }, { status: 502 });
+    }
+
+    if (
+      hasPackageScopeConflict(draft, data.paket_id) ||
+      hasPackageScopeConflict(followUpMessage, data.paket_id)
+    ) {
+      return NextResponse.json({ error: 'Draft perlu ditinjau ulang karena lingkup paket tidak konsisten.' }, { status: 502 });
+    }
+
+    return NextResponse.json({ draft, followUpMessage });
   } catch {
     return NextResponse.json({ error: 'Draft proposal belum berhasil dibuat. Silakan coba lagi.' }, { status: 500 });
   }
