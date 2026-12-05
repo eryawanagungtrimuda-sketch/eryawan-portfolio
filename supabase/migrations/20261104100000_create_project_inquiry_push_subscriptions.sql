@@ -1,3 +1,13 @@
+-- Ensure the timestamp trigger dependency exists before creating the trigger.
+-- Keep this aligned with the existing Supabase schema.
+create or replace function public.update_updated_at_column()
+returns trigger as $
+begin
+  new.updated_at = now();
+  return new;
+end;
+$ language plpgsql;
+
 -- Ensure the admin check used by RLS policies exists before creating policies.
 -- Keep this aligned with the existing Supabase schema's admin identity.
 create or replace function public.is_admin()
