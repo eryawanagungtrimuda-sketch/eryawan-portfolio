@@ -14,20 +14,32 @@ test('campaign metadata detection is case-insensitive and ignores missing values
   assert.equal(containsCampaignMetadata('Sumber promo: instagram-feed', ['instagram-feed', null]), true);
   assert.equal(containsCampaignMetadata('Proposal desain interior', [null, undefined, '']), false);
   assert.equal(containsCampaignMetadata('Nama kampanye biasa', ['kampanye-rahasia']), false);
+  assert.equal(containsCampaignMetadata('Sumber: IG', ['IG']), false);
 });
 
-test('Opsi 1 rejects claims that include 3D or technical working drawings', () => {
+test('Opsi 1 rejects claims that include 3D or working drawings', () => {
   assert.equal(hasPackageScopeConflict('Paket ini mencakup 3D Modeling dan render 3D.', 'opsi-1'), true);
   assert.equal(hasPackageScopeConflict('Paket ini termasuk gambar kerja teknis.', 'opsi-1'), true);
+  assert.equal(hasPackageScopeConflict('Paket ini mencakup gambar kerja.', 'opsi-1'), true);
+  assert.equal(hasPackageScopeConflict('Paket ini tidak termasuk gambar kerja teknis.', 'opsi-1'), false);
   assert.equal(hasPackageScopeConflict('Paket ini mencakup layout dan moodboard.', 'opsi-1'), false);
 });
 
-test('Opsi 2 rejects claims that working drawings are included', () => {
+test('Opsi 2 rejects claims that working drawings are included but permits clear exclusions', () => {
   assert.equal(hasPackageScopeConflict('Gambar kerja sudah termasuk dalam paket.', 'opsi-2'), true);
   assert.equal(hasPackageScopeConflict('Paket mencakup gambar kerja.', 'opsi-2'), true);
   assert.equal(hasPackageScopeConflict('Paket ini tidak mencakup gambar kerja.', 'opsi-2'), false);
+  assert.equal(hasPackageScopeConflict('Gambar kerja tidak termasuk dalam paket.', 'opsi-2'), false);
 });
 
-test('packages without a defined conflict rule are not rejected by this narrow check', () => {
-  assert.equal(hasPackageScopeConflict('Paket mencakup gambar kerja.', 'opsi-3'), false);
+test('Opsi 3 and Opsi 4 reject promises of excluded editable/source files', () => {
+  assert.equal(hasPackageScopeConflict('File sumber SketchUp termasuk dalam paket.', 'opsi-3'), true);
+  assert.equal(hasPackageScopeConflict('Paket ini akan diberikan file AutoCAD.', 'opsi-4'), true);
+  assert.equal(hasPackageScopeConflict('File DWG disertakan dalam hasil akhir.', 'opsi-3'), true);
+  assert.equal(hasPackageScopeConflict('Paket menyediakan gambar kerja dalam format PDF.', 'opsi-3'), false);
+});
+
+test('Render Animation and undefined package IDs are not rejected by these package-specific checks', () => {
+  assert.equal(hasPackageScopeConflict('Video animasi final MP4.', 'render-animation'), false);
+  assert.equal(hasPackageScopeConflict('Paket mencakup gambar kerja.', 'unknown'), false);
 });
