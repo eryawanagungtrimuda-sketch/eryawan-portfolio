@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { isAllowedAdminEmail } from '@/lib/admin-auth';
 import { servicePackages } from '@/lib/service-packages';
+import { containsCampaignMetadata, hasPackageScopeConflict, normalizeText } from '@/lib/proposal-draft-validation.mjs';
 
 type InquiryRow = {
   id: string;
@@ -32,29 +33,6 @@ function safeValue(value: string | null | undefined) {
   return v || 'Belum diisi';
 }
 
-function normalizeText(value: string) {
-  return value.replace(/\r\n/g, '\n').trim();
-}
-
-function containsCampaignMetadata(text: string, values: Array<string | null | undefined>) {
-  const normalizedOutput = text.toLocaleLowerCase('id-ID');
-  return values
-    .filter((value): value is string => typeof value === 'string' && value.trim().length >= 4)
-    .some((value) => normalizedOutput.includes(value.trim().toLocaleLowerCase('id-ID')));
-}
-
-function hasPackageScopeConflict(text: string, packageId: string | null) {
-  const output = text.toLocaleLowerCase('id-ID');
-  if (packageId === 'opsi-1') {
-    return /\b(mencakup|disertai|beserta)\b.{0,50}\b(pemodelan 3d|3d modeling|render 3d|gambar kerja teknis)\b/.test(output)
-      || /(?<!tidak )\btermasuk\b.{0,50}\b(pemodelan 3d|3d modeling|render 3d|gambar kerja teknis)\b/.test(output);
-  }
-  if (packageId === 'opsi-2') {
-    return /\bgambar kerja\s+(?:juga\s+)?(?:sudah\s+)?(?:termasuk|disertakan|akan diberikan)\b/.test(output)
-      || /\b(?:sudah termasuk|mencakup|disertakan|akan diberikan)\b.{0,40}\bgambar kerja\b/.test(output);
-  }
-  return false;
-}
 
 async function getAuthedSupabase(request: Request) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
