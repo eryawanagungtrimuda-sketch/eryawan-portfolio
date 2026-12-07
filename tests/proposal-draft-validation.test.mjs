@@ -49,6 +49,8 @@ test('Opsi 1 rejects claims that include 3D or working drawings', () => {
   assert.equal(hasPackageScopeConflict('Paket ini tidak akan mencakup gambar kerja.', 'opsi-1'), false);
   assert.equal(hasPackageScopeConflict('Paket ini menyertakan gambar kerja teknis.', 'opsi-1'), true);
   assert.equal(hasPackageScopeConflict('Paket ini dilengkapi dengan pemodelan 3D.', 'opsi-1'), true);
+  assert.equal(hasPackageScopeConflict('Paket ini tidak akan dilengkapi dengan pemodelan 3D.', 'opsi-1'), false);
+  assert.equal(hasPackageScopeConflict('Paket ini tidak akan dilengkapi dengan gambar kerja.', 'opsi-1'), false);
   assert.equal(hasPackageScopeConflict('Paket ini tidak akan menyertakan gambar kerja.', 'opsi-1'), false);
   assert.equal(hasPackageScopeConflict('Paket ini mencakup layout dan moodboard.', 'opsi-1'), false);
 });
