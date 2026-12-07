@@ -47,14 +47,20 @@ test('Opsi 1 rejects claims that include 3D or working drawings', () => {
   assert.equal(hasPackageScopeConflict('Paket ini tidak termasuk gambar kerja teknis.', 'opsi-1'), false);
   assert.equal(hasPackageScopeConflict('Paket ini tidak mencakup gambar kerja.', 'opsi-1'), false);
   assert.equal(hasPackageScopeConflict('Paket ini tidak akan mencakup gambar kerja.', 'opsi-1'), false);
+  assert.equal(hasPackageScopeConflict('Paket ini menyertakan gambar kerja teknis.', 'opsi-1'), true);
+  assert.equal(hasPackageScopeConflict('Paket ini dilengkapi dengan pemodelan 3D.', 'opsi-1'), true);
+  assert.equal(hasPackageScopeConflict('Paket ini tidak akan menyertakan gambar kerja.', 'opsi-1'), false);
   assert.equal(hasPackageScopeConflict('Paket ini mencakup layout dan moodboard.', 'opsi-1'), false);
 });
 
 test('Opsi 2 rejects claims that working drawings are included but permits clear exclusions', () => {
   assert.equal(hasPackageScopeConflict('Gambar kerja sudah termasuk dalam paket.', 'opsi-2'), true);
   assert.equal(hasPackageScopeConflict('Paket mencakup gambar kerja.', 'opsi-2'), true);
+  assert.equal(hasPackageScopeConflict('Gambar kerja akan disertakan dalam paket.', 'opsi-2'), true);
+  assert.equal(hasPackageScopeConflict('Paket ini menyertakan gambar kerja.', 'opsi-2'), true);
   assert.equal(hasPackageScopeConflict('Paket ini tidak mencakup gambar kerja.', 'opsi-2'), false);
   assert.equal(hasPackageScopeConflict('Gambar kerja tidak termasuk dalam paket.', 'opsi-2'), false);
+  assert.equal(hasPackageScopeConflict('Gambar kerja tidak akan disertakan dalam paket.', 'opsi-2'), false);
 });
 
 test('Opsi 3 and Opsi 4 reject promises of excluded editable/source files', () => {
