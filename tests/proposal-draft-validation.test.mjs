@@ -30,6 +30,16 @@ test('campaign metadata detection rejects internal tracking terminology without 
   assert.equal(containsCampaignMetadata('Proposal desain interior untuk kebutuhan hunian.', []), false);
 });
 
+
+test('stored campaign values avoid generic-word false positives and match distinctive values as whole terms', () => {
+  assert.equal(containsCampaignMetadata('Proposal desain interior untuk kebutuhan hunian.', ['interior']), false);
+  assert.equal(containsCampaignMetadata('Rencana desain interior modern.', ['interior']), false);
+  assert.equal(containsCampaignMetadata('Proposal untuk kampanye instagram-feed.', ['instagram-feed']), true);
+  assert.equal(containsCampaignMetadata('Kampanye instagram-feed2026 sedang berjalan.', ['instagram-feed']), false);
+  assert.equal(containsCampaignMetadata('Proposal untuk promo akhir tahun.', ['promo akhir tahun']), true);
+  assert.equal(containsCampaignMetadata('Proposal desain interior.', ['IG']), false);
+});
+
 test('Opsi 1 rejects claims that include 3D or working drawings', () => {
   assert.equal(hasPackageScopeConflict('Paket ini mencakup 3D Modeling dan render 3D.', 'opsi-1'), true);
   assert.equal(hasPackageScopeConflict('Paket ini termasuk gambar kerja teknis.', 'opsi-1'), true);
