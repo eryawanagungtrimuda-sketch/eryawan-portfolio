@@ -17,6 +17,14 @@ test('campaign metadata detection is case-insensitive and ignores missing values
   assert.equal(containsCampaignMetadata('Sumber: IG', ['IG']), false);
 });
 
+test('campaign metadata detection rejects internal tracking terminology without stored values', () => {
+  assert.equal(containsCampaignMetadata('Nilai utm_campaign tidak boleh ditampilkan.', []), true);
+  assert.equal(containsCampaignMetadata('Catatan internal: metadata tracking promosi.', []), true);
+  assert.equal(containsCampaignMetadata('Konteks promosi digunakan untuk atribusi kampanye.', []), true);
+  assert.equal(containsCampaignMetadata('Klien ingin membuat kampanye promosi untuk produk baru.', []), false);
+  assert.equal(containsCampaignMetadata('Proposal desain interior untuk kebutuhan hunian.', []), false);
+});
+
 test('Opsi 1 rejects claims that include 3D or working drawings', () => {
   assert.equal(hasPackageScopeConflict('Paket ini mencakup 3D Modeling dan render 3D.', 'opsi-1'), true);
   assert.equal(hasPackageScopeConflict('Paket ini termasuk gambar kerja teknis.', 'opsi-1'), true);
