@@ -68,8 +68,10 @@ test('Opsi 2 rejects claims that working drawings are included but permits clear
 test('Opsi 3 and Opsi 4 reject promises of excluded editable/source files', () => {
   assert.equal(hasPackageScopeConflict('File sumber SketchUp termasuk dalam paket.', 'opsi-3'), true);
   assert.equal(hasPackageScopeConflict('File sumber SketchUp tidak termasuk dalam paket.', 'opsi-3'), false);
+  assert.equal(hasPackageScopeConflict('File sumber SketchUp tidak akan termasuk dalam paket.', 'opsi-3'), false);
   assert.equal(hasPackageScopeConflict('Paket ini akan diberikan file AutoCAD.', 'opsi-4'), true);
   assert.equal(hasPackageScopeConflict('File AutoCAD tidak akan diberikan.', 'opsi-4'), false);
+  assert.equal(hasPackageScopeConflict('File DWG tidak akan disertakan dalam paket.', 'opsi-3'), false);
   assert.equal(hasPackageScopeConflict('File DWG disertakan dalam hasil akhir.', 'opsi-3'), true);
   assert.equal(hasPackageScopeConflict('Paket menyediakan gambar kerja dalam format PDF.', 'opsi-3'), false);
 });
