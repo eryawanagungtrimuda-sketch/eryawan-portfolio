@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { isAllowedAdminEmail } from '@/lib/admin-auth';
 import { servicePackages } from '@/lib/service-packages';
-import { containsCampaignMetadata, hasPackageScopeConflict, normalizeText } from '@/lib/proposal-draft-validation.mjs';
+import { containsCampaignMetadata, containsExpectedRupiahAmount, expectedAreaPackagePrice, hasPackageScopeConflict, normalizeText } from '@/lib/proposal-draft-validation.mjs';
 
 type InquiryRow = {
   id: string;
@@ -201,6 +201,11 @@ Output wajib berupa JSON valid dengan dua string: draft dan followUpMessage. Jan
       hasPackageScopeConflict(followUpMessage, data.paket_id)
     ) {
       return NextResponse.json({ error: 'Draft perlu ditinjau ulang karena lingkup paket tidak konsisten.' }, { status: 502 });
+    }
+
+    const expectedPrice = expectedAreaPackagePrice(data.paket_id || '', data.estimasi_luas || '');
+    if (expectedPrice !== null && !containsExpectedRupiahAmount(draft, expectedPrice)) {
+      return NextResponse.json({ error: 'Estimasi biaya pada draft tidak sesuai perhitungan paket dan luas. Silakan buat ulang atau tinjau secara manual.' }, { status: 502 });
     }
 
     return NextResponse.json({ draft, followUpMessage });
