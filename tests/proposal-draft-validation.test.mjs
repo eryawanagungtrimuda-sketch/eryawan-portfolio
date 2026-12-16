@@ -4,6 +4,8 @@ import {
   normalizeText,
   containsCampaignMetadata,
   hasPackageScopeConflict,
+  expectedAreaPackagePrice,
+  containsExpectedRupiahAmount,
 } from '../lib/proposal-draft-validation.mjs';
 
 test('normalizeText trims whitespace and normalizes Windows line endings', () => {
@@ -88,4 +90,21 @@ test('Opsi 3 and Opsi 4 reject promises of excluded editable/source files', () =
 test('Render Animation and undefined package IDs are not rejected by these package-specific checks', () => {
   assert.equal(hasPackageScopeConflict('Video animasi final MP4.', 'render-animation'), false);
   assert.equal(hasPackageScopeConflict('Paket mencakup gambar kerja.', 'unknown'), false);
+});
+
+test('area package estimates use fixed rates and minimum fees, only for unambiguous areas', () => {
+  assert.equal(expectedAreaPackagePrice('opsi-1', '75 m²'), 1875000);
+  assert.equal(expectedAreaPackagePrice('opsi-2', '75'), 3750000);
+  assert.equal(expectedAreaPackagePrice('opsi-3', '40 m2'), 6000000);
+  assert.equal(expectedAreaPackagePrice('opsi-4', '100'), 15000000);
+  assert.equal(expectedAreaPackagePrice('opsi-2', '50–75 m²'), null);
+  assert.equal(expectedAreaPackagePrice('render-animation', '75'), null);
+  assert.equal(expectedAreaPackagePrice('opsi-2', 'Belum diisi'), null);
+});
+
+test('proposal estimate validator accepts Indonesian Rupiah grouping and rejects mismatched amounts', () => {
+  assert.equal(containsExpectedRupiahAmount('Estimasi biaya: Rp3.750.000.', 3750000), true);
+  assert.equal(containsExpectedRupiahAmount('Estimasi biaya: Rp 3,750,000.', 3750000), true);
+  assert.equal(containsExpectedRupiahAmount('Estimasi biaya: Rp3.500.000.', 3750000), false);
+  assert.equal(containsExpectedRupiahAmount('Luas 75 m² dan 10 render.', 3750000), false);
 });
