@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   normalizeText,
+  filterRoutineProposalExclusions,
   containsCampaignMetadata,
   hasPackageScopeConflict,
   expectedAreaPackagePrice,
@@ -10,6 +11,19 @@ import {
 
 test('normalizeText trims whitespace and normalizes Windows line endings', () => {
   assert.equal(normalizeText('  Baris pertama\r\nBaris kedua  '), 'Baris pertama\nBaris kedua');
+});
+
+test('routine proposal exclusions hide source-file policy while preserving service scope exclusions', () => {
+  assert.deepEqual(filterRoutineProposalExclusions([
+    'Tidak termasuk pemodelan 3D dan render.',
+    'Tidak termasuk gambar kerja teknis.',
+    'File sumber SketchUp (.skp) dan SketchUp LayOut (.layout) tidak termasuk paket standar.',
+    'File AutoCAD (.dwg/.dxf) tidak disediakan.',
+    'File sumber sketch up tidak termasuk.',
+  ]), [
+    'Tidak termasuk pemodelan 3D dan render.',
+    'Tidak termasuk gambar kerja teknis.',
+  ]);
 });
 
 test('campaign metadata detection is case-insensitive and ignores missing values', () => {
