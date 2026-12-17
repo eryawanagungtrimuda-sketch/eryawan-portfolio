@@ -98,6 +98,7 @@ Aturan untuk draft proposal:
 - Jangan menganggap proyek sudah disetujui atau membuat harga/timeline final tanpa dasar.
 - Jika paket memiliki tarif per m² dan luas proyek jelas, hitung estimasi dengan tarif paket × luas, tetapi tidak boleh di bawah minimum fee paket. Nyatakan sebagai estimasi awal yang harus dikonfirmasi. Jika luas tidak jelas atau belum tersedia, jangan menebak total biaya; sebutkan tarif paket dan tanyakan luas hanya jika diperlukan.
 - Gunakan hanya tarif, minimum fee, hasil kerja, batas render, bonus, dan pengecualian yang diberikan dalam detail paket. Jangan mengarang layanan atau menjanjikan hasil kerja di luar paket.
+- Sebutkan format hasil final sesuai paket: gambar render berupa PNG/JPG/JPEG; denah/layout dan gambar kerja berupa PDF; video Render Animation berupa MP4. Jangan menjanjikan file proyek/editable seperti SKP, LAYOUT, DWG, atau DXF sebagai hasil standar.
 - Jelaskan hanya pengecualian layanan yang relevan dengan kebutuhan inquiry, khususnya gambar kerja untuk Opsi 1/2. Hindari daftar pengecualian panjang jika tidak relevan.
 - Jangan mengangkat file kerja, file sumber, atau ekstensi file sebagai topik proposal kecuali calon klien secara eksplisit menanyakannya. Jangan menjanjikan penyerahan file sumber tanpa kesepakatan khusus.
 - Jangan membuat testimoni, award, klaim klien, detail proyek, atau jadwal pengerjaan palsu.
