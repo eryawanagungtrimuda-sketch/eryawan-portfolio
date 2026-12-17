@@ -89,6 +89,7 @@ test('Opsi 3 and Opsi 4 reject alternate promises of editable/source files', () 
   assert.equal(hasPackageScopeConflict('File AutoCAD tersedia untuk diunduh.', 'opsi-4'), true);
   assert.equal(hasPackageScopeConflict('Paket ini tidak menyediakan file sumber SketchUp.', 'opsi-3'), false);
   assert.equal(hasPackageScopeConflict('File AutoCAD tidak tersedia untuk diunduh.', 'opsi-4'), false);
+  assert.equal(hasPackageScopeConflict('File AutoCAD tidak akan tersedia untuk diunduh.', 'opsi-4'), false);
 });
 
 test('Opsi 2 rejects a promise of working drawings phrased as menyediakan', () => {
