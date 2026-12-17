@@ -179,6 +179,7 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
   const [paymentNotes, setPaymentNotes] = useState('');
   const [reminderEdits, setReminderEdits] = useState<Record<string, { subject: string; message_body: string }>>({});
   const [printInvoiceId, setPrintInvoiceId] = useState<string | null>(null);
+  const [printReceiptPaymentId, setPrintReceiptPaymentId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
@@ -234,12 +235,15 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
   }, [load]);
 
   useEffect(() => {
-    if (!printInvoiceId) return;
-    const onAfterPrint = () => setPrintInvoiceId(null);
+    if (!printInvoiceId && !printReceiptPaymentId) return;
+    const onAfterPrint = () => {
+      setPrintInvoiceId(null);
+      setPrintReceiptPaymentId(null);
+    };
     window.addEventListener('afterprint', onAfterPrint);
     window.print();
     return () => window.removeEventListener('afterprint', onAfterPrint);
-  }, [printInvoiceId]);
+  }, [printInvoiceId, printReceiptPaymentId]);
 
   const getQrisUrl = useCallback((path: string | null | undefined) => {
     if (!path) return '';
@@ -259,6 +263,15 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
     () => invoices.find((invoice) => invoice.id === printInvoiceId) || null,
     [invoices, printInvoiceId],
   );
+
+  const printReceipt = useMemo(() => {
+    if (!printReceiptPaymentId) return null;
+    for (const invoice of invoices) {
+      const payment = invoice.payments.find((item) => item.id === printReceiptPaymentId);
+      if (payment) return { invoice, payment };
+    }
+    return null;
+  }, [invoices, printReceiptPaymentId]);
 
   const saveSettings = async () => {
     if (!settings) return;
@@ -765,7 +778,7 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
                   {invoice.payments.map((payment) => (
                     <div key={payment.id} className="flex flex-wrap justify-between gap-2 border-t border-white/10 pt-2 text-xs">
                       <span className="text-white/70">{formatDate(payment.paid_at)} · diverifikasi {payment.verified_by}</span>
-                      <span className="font-semibold text-emerald-200">{formatRupiah(Number(payment.amount))}</span>
+                      <span className="flex flex-wrap items-center gap-2 font-semibold text-emerald-200">{formatRupiah(Number(payment.amount))}<button type="button" onClick={() => setPrintReceiptPaymentId(payment.id)} className="rounded-md border border-emerald-300/30 px-2 py-1 font-sans text-[10px] font-semibold text-emerald-100 hover:border-emerald-200/60">Cetak Kuitansi</button></span>
                     </div>
                   ))}
                 </div>
@@ -821,6 +834,49 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
           );
         })}
       </section>
+
+      {printReceipt ? (
+        <div id="receipt-print-root" className="hidden">
+          <div className="invoice-paper receipt-paper">
+            <div className="invoice-paper-header">
+              <div>
+                <p className="invoice-paper-kicker">KUITANSI PEMBAYARAN</p>
+                <h1>{printReceipt.invoice.billing_name_snapshot || settings?.billing_name || 'Eryawan Agung'}</h1>
+                {printReceipt.invoice.billing_contact_snapshot || settings?.billing_contact ? <p>{printReceipt.invoice.billing_contact_snapshot || settings?.billing_contact}</p> : null}
+                {printReceipt.invoice.billing_address_snapshot || settings?.billing_address ? <p>{printReceipt.invoice.billing_address_snapshot || settings?.billing_address}</p> : null}
+              </div>
+              <div className="invoice-paper-meta">
+                <strong>EA-RCP-{printReceipt.payment.id.slice(0, 8).toUpperCase()}</strong>
+                <p>Tanggal pembayaran: {formatDate(printReceipt.payment.paid_at)}</p>
+                <p>Referensi invoice: {printReceipt.invoice.invoice_number}</p>
+              </div>
+            </div>
+            <hr />
+            <div className="invoice-paper-section">
+              <p className="invoice-paper-label">Telah diterima dari</p>
+              <h2>{printReceipt.invoice.client_name_snapshot}</h2>
+              <p className="invoice-paper-project">Proyek / layanan: {printReceipt.invoice.project_label_snapshot}</p>
+            </div>
+            <div className="receipt-amount-box">
+              <p className="invoice-paper-label">Jumlah yang telah diterima</p>
+              <h2>{formatRupiah(Number(printReceipt.payment.amount))}</h2>
+              <p>Pembayaran untuk {stageTitle(printReceipt.invoice.installment_stage)} ({printReceipt.invoice.installment_percentage}%) dari invoice {printReceipt.invoice.invoice_number}.</p>
+            </div>
+            <table className="invoice-paper-table">
+              <thead><tr><th>Keterangan</th><th>Detail</th></tr></thead>
+              <tbody>
+                <tr><td>Tanggal pembayaran</td><td>{formatDate(printReceipt.payment.paid_at)}</td></tr>
+                <tr><td>Metode pembayaran</td><td>QRIS Shopee</td></tr>
+                {printReceipt.payment.reference ? <tr><td>Referensi transaksi</td><td>{printReceipt.payment.reference}</td></tr> : null}
+                {printReceipt.payment.notes ? <tr><td>Catatan</td><td>{printReceipt.payment.notes}</td></tr> : null}
+                <tr><td>Status verifikasi</td><td>Terverifikasi oleh admin pada {formatDate(printReceipt.payment.verified_at.slice(0, 10))}</td></tr>
+              </tbody>
+            </table>
+            <p className="receipt-balance">Nilai tagihan termin: <strong>{formatRupiah(Number(printReceipt.invoice.amount_due))}</strong> · Total tercatat dibayar: <strong>{formatRupiah(printReceipt.invoice.payments.reduce((sum, item) => sum + Number(item.amount || 0), 0))}</strong></p>
+            <p className="invoice-paper-footer">Kuitansi ini merupakan bukti penerimaan pembayaran yang telah diverifikasi. Terima kasih atas kepercayaan Anda kepada Eryawan Agung.</p>
+          </div>
+        </div>
+      ) : null}
 
       {printInvoice ? (
         <div id="invoice-print-root" className="hidden">
