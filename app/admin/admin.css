@@ -227,46 +227,41 @@
 /* A4 print layout for project handover form */
 @media print {
   @page { size: A4; margin: 13mm; }
-  body *) { visibility: hidden !important; }
-  body *:has(#invoice-print-root)),
-  body *:has(#receipt-print-root)),
-  body *:has(#handover-print-root)) { display: contents !important; }
-  body *:not(:has(#invoice-print-root)):not(:has(#receipt-print-root)):not(:has(#handover-print-root)):not(#invoice-print-root):not(#invoice-print-root *):not(#receipt-print-root):not(#receipt-print-root *):not(#handover-print-root):not(#handover-print-root *)) { display: none !important; }
-  #handover-print-root), #handover-print-root *) { visibility: visible !important; }
-  #handover-print-root) {
+  #handover-print-root, #handover-print-root * { visibility: visible !important; }
+  #handover-print-root {
     display: block !important; position: fixed !important; inset: 0 auto auto 0 !important;
     width: 100% !important; margin: 0 !important; padding: 0 !important;
     background: #fff !important; z-index: 99999 !important;
   }
-  .handover-paper) { color: #171717 !important; background: #fff !important; font: 9pt/1.42 Arial, Helvetica, sans-serif; }
-  .handover-paper *) { box-sizing: border-box; color: #171717 !important; box-shadow: none !important; }
-  .handover-header) { display: flex; justify-content: space-between; gap: 18px; align-items: flex-start; }
-  .handover-kicker) { margin: 0 0 7px; color: #8b6b16 !important; font-size: 7pt; font-weight: 700; letter-spacing: .16em; }
-  .handover-header h1) { max-width: 420px; margin: 0; font-size: 17pt; line-height: 1.2; }
-  .handover-subtitle) { margin: 7px 0 0; color: #666 !important; font-size: 8pt; }
-  .handover-meta) { min-width: 125px; display: grid; gap: 3px; text-align: right; }
-  .handover-meta span), .handover-parties span) { color: #777 !important; font-size: 7pt; font-weight: 700; letter-spacing: .08em; }
-  .handover-meta strong) { font-size: 8pt; overflow-wrap: anywhere; }
-  .handover-paper hr) { margin: 14px 0; border: 0; border-top: 1px solid #d7d7d7; }
-  .handover-parties) { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  .handover-parties h2) { margin: 5px 0; font-size: 11pt; }
-  .handover-parties p) { margin: 3px 0; overflow-wrap: anywhere; }
-  .handover-section-title) { margin: 18px 0 8px; font-size: 8pt; letter-spacing: .1em; }
-  .handover-table) { width: 100%; border-collapse: collapse; }
-  .handover-table th), .handover-table td) { padding: 7px 8px; border: 1px solid #dedede; text-align: left; font-size: 8pt; vertical-align: top; }
-  .handover-table th) { background: #f4f2ec !important; font-weight: 700; }
-  .handover-status) { font-weight: 700; }
-  .status-diserahkan) { color: #276749 !important; }
-  .status-menyusul) { color: #975a16 !important; }
-  .status-belum-ditentukan) { color: #555 !important; }
-  .handover-notes) { margin-top: 14px; padding: 10px 12px; border: 1px solid #dedede; break-inside: avoid; }
-  .handover-notes h3) { margin: 0 0 5px; font-size: 7pt; letter-spacing: .1em; }
-  .handover-notes p) { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .handover-declaration) { margin: 14px 0; font-size: 8pt; }
-  .handover-signatures) { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 20px; break-inside: avoid; }
-  .handover-signatures p) { margin: 0 0 5px; font-size: 8pt; }
-  .handover-signatures strong) { display: block; min-height: 14px; font-size: 9pt; }
-  .signature-space) { height: 58px; }
-  .handover-signatures span) { display: block; border-top: 1px solid #777; padding-top: 5px; color: #666 !important; font-size: 7pt; }
-  .handover-footer) { margin-top: 18px; border-top: 1px solid #ddd; padding-top: 7px; color: #777 !important; font-size: 7pt; text-align: center; }
+  .handover-paper { color: #171717 !important; background: #fff !important; font: 9pt/1.42 Arial, Helvetica, sans-serif; }
+  .handover-paper * { box-sizing: border-box; color: #171717 !important; box-shadow: none !important; }
+  .handover-header { display: flex; justify-content: space-between; gap: 18px; align-items: flex-start; }
+  .handover-kicker { margin: 0 0 7px; color: #8b6b16 !important; font-size: 7pt; font-weight: 700; letter-spacing: .16em; }
+  .handover-header h1 { max-width: 420px; margin: 0; font-size: 17pt; line-height: 1.2; }
+  .handover-subtitle { margin: 7px 0 0; color: #666 !important; font-size: 8pt; }
+  .handover-meta { min-width: 125px; display: grid; gap: 3px; text-align: right; }
+  .handover-meta span, .handover-parties span { color: #777 !important; font-size: 7pt; font-weight: 700; letter-spacing: .08em; }
+  .handover-meta strong { font-size: 8pt; overflow-wrap: anywhere; }
+  .handover-paper hr { margin: 14px 0; border: 0; border-top: 1px solid #d7d7d7; }
+  .handover-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .handover-parties h2 { margin: 5px 0; font-size: 11pt; }
+  .handover-parties p { margin: 3px 0; overflow-wrap: anywhere; }
+  .handover-section-title { margin: 18px 0 8px; font-size: 8pt; letter-spacing: .1em; }
+  .handover-table { width: 100%; border-collapse: collapse; }
+  .handover-table th, .handover-table td { padding: 7px 8px; border: 1px solid #dedede; text-align: left; font-size: 8pt; vertical-align: top; }
+  .handover-table th { background: #f4f2ec !important; font-weight: 700; }
+  .handover-status { font-weight: 700; }
+  .status-diserahkan { color: #276749 !important; }
+  .status-menyusul { color: #975a16 !important; }
+  .status-belum-ditentukan { color: #555 !important; }
+  .handover-notes { margin-top: 14px; padding: 10px 12px; border: 1px solid #dedede; break-inside: avoid; }
+  .handover-notes h3 { margin: 0 0 5px; font-size: 7pt; letter-spacing: .1em; }
+  .handover-notes p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .handover-declaration { margin: 14px 0; font-size: 8pt; }
+  .handover-signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 20px; break-inside: avoid; }
+  .handover-signatures p { margin: 0 0 5px; font-size: 8pt; }
+  .handover-signatures strong { display: block; min-height: 14px; font-size: 9pt; }
+  .signature-space { height: 58px; }
+  .handover-signatures span { display: block; border-top: 1px solid #777; padding-top: 5px; color: #666 !important; font-size: 7pt; }
+  .handover-footer { margin-top: 18px; border-top: 1px solid #ddd; padding-top: 7px; color: #777 !important; font-size: 7pt; text-align: center; }
 }
