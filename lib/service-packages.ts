@@ -25,7 +25,7 @@ export const servicePackages: ServicePackage[] = [
     minimumFee: 1500000,
     description:
       "Untuk merapikan arah tata ruang, suasana, dan referensi visual sebelum masuk ke tahap visualisasi 3D.",
-    deliverables: ["Gambar layout", "Moodboard"],
+    deliverables: ["Gambar layout dalam PDF", "Moodboard dalam PDF"],
     exclusions: [
       "Tidak termasuk pemodelan 3D dan render.",
       "Tidak termasuk gambar kerja teknis.",
@@ -41,7 +41,7 @@ export const servicePackages: ServicePackage[] = [
     minimumFee: 3000000,
     description:
       "Untuk memvisualisasikan bentuk ruang, komposisi, dan suasana desain melalui model 3D serta gambar render.",
-    deliverables: ["Pemodelan 3D", "Free: 1 video Render Animation (maksimal 60 detik)"],
+    deliverables: ["Maksimal 10 gambar render final dalam format PNG/JPG/JPEG", "Free: 1 video Render Animation dalam format MP4 (maksimal 60 detik)"],
     exclusions: ["Tidak termasuk gambar kerja."],
     renderLimit: 10,
   },
@@ -55,10 +55,10 @@ export const servicePackages: ServicePackage[] = [
     description:
       "Untuk pengembangan desain interior dari layout hingga dokumentasi gambar kerja final sesuai lingkup yang disepakati.",
     deliverables: [
-      "Gambar layout interior",
-      "Pemodelan 3D",
+      "Gambar layout interior dalam format PDF",
+      "Maksimal 10 gambar render final dalam format PNG/JPG/JPEG",
       "Gambar kerja interior dalam format PDF",
-      "Free: 1 video Render Animation (maksimal 60 detik)",
+      "Free: 1 video Render Animation dalam format MP4 (maksimal 60 detik)",
     ],
     exclusions: [
       "File sumber SketchUp (.skp) dan SketchUp LayOut (.layout) tidak termasuk paket standar.",
@@ -76,10 +76,10 @@ export const servicePackages: ServicePackage[] = [
     description:
       "Untuk perencanaan arsitektur rumah dari denah hingga dokumentasi gambar kerja sesuai lingkup proyek yang disepakati.",
     deliverables: [
-      "Layout/denah arsitektur",
-      "Pemodelan 3D",
+      "Layout/denah arsitektur dalam format PDF",
+      "Maksimal 10 gambar render final dalam format PNG/JPG/JPEG",
       "Gambar kerja arsitektur dalam format PDF",
-      "Free: 1 video Render Animation (maksimal 60 detik)",
+      "Free: 1 video Render Animation dalam format MP4 (maksimal 60 detik)",
     ],
     exclusions: [
       "File sumber SketchUp (.skp) dan SketchUp LayOut (.layout) tidak termasuk paket standar.",
