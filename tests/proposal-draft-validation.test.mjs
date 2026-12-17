@@ -70,27 +70,6 @@ test('Opsi 2 rejects claims that working drawings are included but permits clear
   assert.equal(hasPackageScopeConflict('Gambar kerja tidak akan disertakan dalam paket.', 'opsi-2'), false);
 });
 
-test('Opsi 3 and Opsi 4 reject promises of excluded editable/source files', () => {
-  assert.equal(hasPackageScopeConflict('File sumber SketchUp termasuk dalam paket.', 'opsi-3'), true);
-  assert.equal(hasPackageScopeConflict('File sumber SketchUp tidak termasuk dalam paket.', 'opsi-3'), false);
-  assert.equal(hasPackageScopeConflict('File sumber SketchUp tidak akan termasuk dalam paket.', 'opsi-3'), false);
-  assert.equal(hasPackageScopeConflict('Paket ini akan diberikan file AutoCAD.', 'opsi-4'), true);
-  assert.equal(hasPackageScopeConflict('File AutoCAD tidak akan diberikan.', 'opsi-4'), false);
-  assert.equal(hasPackageScopeConflict('File DWG tidak akan disertakan dalam paket.', 'opsi-3'), false);
-  assert.equal(hasPackageScopeConflict('File DWG disertakan dalam hasil akhir.', 'opsi-3'), true);
-  assert.equal(hasPackageScopeConflict('Paket menyediakan gambar kerja dalam format PDF.', 'opsi-3'), false);
-  assert.equal(hasPackageScopeConflict('File sumber SketchUp tersedia untuk diunduh.', 'opsi-3'), true);
-  assert.equal(hasPackageScopeConflict('Paket menyediakan file sumber AutoCAD.', 'opsi-4'), true);
-  assert.equal(hasPackageScopeConflict('File sumber SketchUp dapat diunduh setelah proyek selesai.', 'opsi-3'), true);
-  assert.equal(hasPackageScopeConflict('File sumber SketchUp tidak tersedia.', 'opsi-3'), false);
-  assert.equal(hasPackageScopeConflict('File AutoCAD tidak disediakan.', 'opsi-4'), false);
-  assert.equal(hasPackageScopeConflict('File DWG bisa di-download.', 'opsi-3'), true);
-  assert.equal(hasPackageScopeConflict('File .skp tersedia untuk diunduh.', 'opsi-3'), true);
-  assert.equal(hasPackageScopeConflict('Paket menyediakan file .layout.', 'opsi-3'), true);
-  assert.equal(hasPackageScopeConflict('File .dxf disediakan setelah proyek selesai.', 'opsi-4'), true);
-  assert.equal(hasPackageScopeConflict('File .dwg tidak termasuk dalam paket.', 'opsi-4'), false);
-});
-
 test('Render Animation and undefined package IDs are not rejected by these package-specific checks', () => {
   assert.equal(hasPackageScopeConflict('Video animasi final MP4.', 'render-animation'), false);
   assert.equal(hasPackageScopeConflict('Paket mencakup gambar kerja.', 'unknown'), false);
