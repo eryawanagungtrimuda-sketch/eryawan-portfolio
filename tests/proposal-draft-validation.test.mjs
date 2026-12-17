@@ -84,6 +84,18 @@ test('Opsi 2 rejects claims that working drawings are included but permits clear
   assert.equal(hasPackageScopeConflict('Gambar kerja tidak akan disertakan dalam paket.', 'opsi-2'), false);
 });
 
+test('Opsi 3 and Opsi 4 reject alternate promises of editable/source files', () => {
+  assert.equal(hasPackageScopeConflict('Paket ini menyediakan file sumber SketchUp.', 'opsi-3'), true);
+  assert.equal(hasPackageScopeConflict('File AutoCAD tersedia untuk diunduh.', 'opsi-4'), true);
+  assert.equal(hasPackageScopeConflict('Paket ini tidak menyediakan file sumber SketchUp.', 'opsi-3'), false);
+  assert.equal(hasPackageScopeConflict('File AutoCAD tidak tersedia untuk diunduh.', 'opsi-4'), false);
+});
+
+test('Opsi 2 rejects a promise of working drawings phrased as menyediakan', () => {
+  assert.equal(hasPackageScopeConflict('Opsi 2 menyediakan gambar kerja untuk pelaksanaan.', 'opsi-2'), true);
+  assert.equal(hasPackageScopeConflict('Opsi 2 tidak menyediakan gambar kerja.', 'opsi-2'), false);
+});
+
 test('Render Animation and undefined package IDs are not rejected by these package-specific checks', () => {
   assert.equal(hasPackageScopeConflict('Video animasi final MP4.', 'render-animation'), false);
   assert.equal(hasPackageScopeConflict('Paket mencakup gambar kerja.', 'unknown'), false);
