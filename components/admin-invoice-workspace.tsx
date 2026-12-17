@@ -846,7 +846,7 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
                 {printReceipt.invoice.billing_address_snapshot || settings?.billing_address ? <p>{printReceipt.invoice.billing_address_snapshot || settings?.billing_address}</p> : null}
               </div>
               <div className="invoice-paper-meta">
-                <strong>EA-RCP-{printReceipt.payment.id.slice(0, 8).toUpperCase()}</strong>
+                <strong>EA-RCP-{printReceipt.payment.paid_at.replace(/-/g, '')}-{printReceipt.payment.id.slice(0, 6).toUpperCase()}</strong>
                 <p>Tanggal pembayaran: {formatDate(printReceipt.payment.paid_at)}</p>
                 <p>Referensi invoice: {printReceipt.invoice.invoice_number}</p>
               </div>
