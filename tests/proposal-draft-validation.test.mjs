@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   normalizeText,
+  filterRoutineProposalExclusions,
   containsCampaignMetadata,
   hasPackageScopeConflict,
   expectedAreaPackagePrice,
@@ -10,6 +11,19 @@ import {
 
 test('normalizeText trims whitespace and normalizes Windows line endings', () => {
   assert.equal(normalizeText('  Baris pertama\r\nBaris kedua  '), 'Baris pertama\nBaris kedua');
+});
+
+test('routine proposal exclusions hide source-file policy while preserving service scope exclusions', () => {
+  assert.deepEqual(filterRoutineProposalExclusions([
+    'Tidak termasuk pemodelan 3D dan render.',
+    'Tidak termasuk gambar kerja teknis.',
+    'File sumber SketchUp (.skp) dan SketchUp LayOut (.layout) tidak termasuk paket standar.',
+    'File AutoCAD (.dwg/.dxf) tidak disediakan.',
+    'File sumber sketch up tidak termasuk.',
+  ]), [
+    'Tidak termasuk pemodelan 3D dan render.',
+    'Tidak termasuk gambar kerja teknis.',
+  ]);
 });
 
 test('campaign metadata detection is case-insensitive and ignores missing values', () => {
@@ -68,6 +82,18 @@ test('Opsi 2 rejects claims that working drawings are included but permits clear
   assert.equal(hasPackageScopeConflict('Paket ini tidak mencakup gambar kerja.', 'opsi-2'), false);
   assert.equal(hasPackageScopeConflict('Gambar kerja tidak termasuk dalam paket.', 'opsi-2'), false);
   assert.equal(hasPackageScopeConflict('Gambar kerja tidak akan disertakan dalam paket.', 'opsi-2'), false);
+});
+
+test('Opsi 3 and Opsi 4 reject alternate promises of editable/source files', () => {
+  assert.equal(hasPackageScopeConflict('Paket ini menyediakan file sumber SketchUp.', 'opsi-3'), true);
+  assert.equal(hasPackageScopeConflict('File AutoCAD tersedia untuk diunduh.', 'opsi-4'), true);
+  assert.equal(hasPackageScopeConflict('Paket ini tidak menyediakan file sumber SketchUp.', 'opsi-3'), false);
+  assert.equal(hasPackageScopeConflict('File AutoCAD tidak tersedia untuk diunduh.', 'opsi-4'), false);
+});
+
+test('Opsi 2 rejects a promise of working drawings phrased as menyediakan', () => {
+  assert.equal(hasPackageScopeConflict('Opsi 2 menyediakan gambar kerja untuk pelaksanaan.', 'opsi-2'), true);
+  assert.equal(hasPackageScopeConflict('Opsi 2 tidak menyediakan gambar kerja.', 'opsi-2'), false);
 });
 
 test('Render Animation and undefined package IDs are not rejected by these package-specific checks', () => {
