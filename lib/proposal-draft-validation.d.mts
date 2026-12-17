@@ -4,3 +4,5 @@ export function containsCampaignMetadata(
   values: Array<string | null | undefined>,
 ): boolean;
 export function hasPackageScopeConflict(text: string, packageId: string | null): boolean;
+export function expectedAreaPackagePrice(packageId: string, areaText: string): number | null;
+export function containsExpectedRupiahAmount(text: string, amount: number): boolean;
