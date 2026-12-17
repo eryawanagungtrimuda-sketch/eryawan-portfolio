@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { isAllowedAdminEmail } from '@/lib/admin-auth';
 import { servicePackages } from '@/lib/service-packages';
-import { containsCampaignMetadata, containsExpectedRupiahAmount, expectedAreaPackagePrice, hasPackageScopeConflict, normalizeText } from '@/lib/proposal-draft-validation.mjs';
+import { containsCampaignMetadata, containsExpectedRupiahAmount, expectedAreaPackagePrice, filterRoutineProposalExclusions, hasPackageScopeConflict, normalizeText } from '@/lib/proposal-draft-validation.mjs';
 
 type InquiryRow = {
   id: string;
@@ -129,7 +129,7 @@ Output wajib berupa JSON valid dengan dua string: draft dan followUpMessage. Jan
       biayaMinimum: selectedPackage.minimumFee,
       deskripsi: selectedPackage.description,
       hasilKerja: selectedPackage.deliverables,
-      pengecualian: selectedPackage.exclusions.filter((item) => !/file sumber|sketchup|sketch\s*up|\.skp|\.layout|autocad|\.dwg|\.dxf/i.test(item)),
+      pengecualian: filterRoutineProposalExclusions(selectedPackage.exclusions),
       batasRender: selectedPackage.renderLimit,
       modelHarga: selectedPackage.pricingModel || "area",
       labelHarga: selectedPackage.priceLabel || null,
