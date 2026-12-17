@@ -46,21 +46,29 @@
     visibility: hidden !important;
   }
 
-  /* Remove non-invoice content from the print layout. */
-  body *:has(#invoice-print-root) {
+  /* Keep only the active invoice, receipt, or handover document when printing. */
+  body *:has(#invoice-print-root),
+  body *:has(#receipt-print-root),
+  body *:has(#handover-print-root) {
     display: contents !important;
   }
 
-  body *:not(:has(#invoice-print-root)):not(#invoice-print-root):not(#invoice-print-root *) {
+  body *:not(:has(#invoice-print-root)):not(:has(#receipt-print-root)):not(:has(#handover-print-root)):not(#invoice-print-root):not(#invoice-print-root *):not(#receipt-print-root):not(#receipt-print-root *):not(#handover-print-root):not(#handover-print-root *) {
     display: none !important;
   }
 
   #invoice-print-root,
-  #invoice-print-root * {
+  #invoice-print-root *,
+  #receipt-print-root,
+  #receipt-print-root *,
+  #handover-print-root,
+  #handover-print-root * {
     visibility: visible !important;
   }
 
-  #invoice-print-root {
+  #invoice-print-root,
+  #receipt-print-root,
+  #handover-print-root {
     display: block !important;
     position: fixed !important;
     left: 0 !important;
