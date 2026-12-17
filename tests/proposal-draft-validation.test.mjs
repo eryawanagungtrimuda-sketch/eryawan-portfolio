@@ -85,6 +85,10 @@ test('Opsi 3 and Opsi 4 reject promises of excluded editable/source files', () =
   assert.equal(hasPackageScopeConflict('File sumber SketchUp tidak tersedia.', 'opsi-3'), false);
   assert.equal(hasPackageScopeConflict('File AutoCAD tidak disediakan.', 'opsi-4'), false);
   assert.equal(hasPackageScopeConflict('File DWG bisa di-download.', 'opsi-3'), true);
+  assert.equal(hasPackageScopeConflict('File .skp tersedia untuk diunduh.', 'opsi-3'), true);
+  assert.equal(hasPackageScopeConflict('Paket menyediakan file .layout.', 'opsi-3'), true);
+  assert.equal(hasPackageScopeConflict('File .dxf disediakan setelah proyek selesai.', 'opsi-4'), true);
+  assert.equal(hasPackageScopeConflict('File .dwg tidak termasuk dalam paket.', 'opsi-4'), false);
 });
 
 test('Render Animation and undefined package IDs are not rejected by these package-specific checks', () => {
