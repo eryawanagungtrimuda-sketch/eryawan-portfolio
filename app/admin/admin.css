@@ -46,21 +46,25 @@
     visibility: hidden !important;
   }
 
-  /* Remove non-invoice content from the print layout. */
-  body *:has(#invoice-print-root) {
+  /* Print only the selected invoice or verified payment receipt. */
+  body *:has(#invoice-print-root),
+  body *:has(#receipt-print-root) {
     display: contents !important;
   }
 
-  body *:not(:has(#invoice-print-root)):not(#invoice-print-root):not(#invoice-print-root *) {
+  body *:not(:has(#invoice-print-root)):not(:has(#receipt-print-root)):not(#invoice-print-root):not(#invoice-print-root *):not(#receipt-print-root):not(#receipt-print-root *) {
     display: none !important;
   }
 
   #invoice-print-root,
-  #invoice-print-root * {
+  #invoice-print-root *,
+  #receipt-print-root,
+  #receipt-print-root * {
     visibility: visible !important;
   }
 
-  #invoice-print-root {
+  #invoice-print-root,
+  #receipt-print-root {
     display: block !important;
     position: fixed !important;
     left: 0 !important;
@@ -212,5 +216,29 @@
     margin-top: 24px !important;
     color: #555555 !important;
     text-align: center;
+  }
+
+  .receipt-amount-box {
+    margin-top: 24px;
+    padding: 18px;
+    border: 1px solid #d4af37;
+    background: #fffdf5 !important;
+    break-inside: avoid;
+  }
+
+  .receipt-amount-box h2 {
+    margin: 6px 0;
+    font-size: 20pt;
+  }
+
+  .receipt-amount-box p:last-child,
+  .receipt-balance {
+    font-size: 9pt;
+  }
+
+  .receipt-balance {
+    margin-top: 18px !important;
+    padding-top: 10px;
+    border-top: 1px solid #dddddd;
   }
 }
