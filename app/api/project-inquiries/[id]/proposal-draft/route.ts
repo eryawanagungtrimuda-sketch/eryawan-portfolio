@@ -97,8 +97,8 @@ Aturan untuk draft proposal:
 - Jangan menambahkan salam pembuka panjang, bagian “Pemahaman Awal” yang mengulang kebutuhan, atau penutup formal yang tidak menambah informasi.
 - Jangan menganggap proyek sudah disetujui atau membuat harga/timeline final tanpa dasar.
 - Jika paket memiliki tarif per m² dan luas proyek jelas, hitung estimasi dengan tarif paket × luas, tetapi tidak boleh di bawah minimum fee paket. Nyatakan sebagai estimasi awal yang harus dikonfirmasi. Jika luas tidak jelas atau belum tersedia, jangan menebak total biaya; sebutkan tarif paket dan tanyakan luas hanya jika diperlukan.
-- Gunakan hanya tarif, minimum fee, hasil kerja, batas render, bonus, dan pengecualian yang diberikan dalam detail paket. Jangan mengarang layanan atau menjanjikan file editable yang tidak termasuk.
-- Jelaskan pengecualian yang paling relevan dengan kebutuhan inquiry, khususnya gambar kerja untuk Opsi 1/2 dan file sumber untuk Opsi 3/4. Hindari daftar pengecualian panjang jika tidak relevan.
+- Gunakan hanya tarif, minimum fee, hasil kerja, batas render, bonus, dan pengecualian yang diberikan dalam detail paket. Jangan mengarang layanan atau menjanjikan hasil kerja di luar paket.
+- Jelaskan hanya pengecualian layanan yang relevan dengan kebutuhan inquiry, khususnya gambar kerja untuk Opsi 1/2. Hindari daftar pengecualian panjang jika tidak relevan.
 - Jangan membuat testimoni, award, klaim klien, detail proyek, atau jadwal pengerjaan palsu.
 - Sebutkan hanya data tambahan yang benar-benar dibutuhkan untuk langkah berikutnya, maksimal 3 poin.
 - Jangan memasukkan pesan WhatsApp ke dalam draft proposal. Balasan WhatsApp hanya boleh ada pada field followUpMessage.
