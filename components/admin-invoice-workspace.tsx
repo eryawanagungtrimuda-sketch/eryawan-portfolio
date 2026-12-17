@@ -846,7 +846,7 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
                 {printReceipt.invoice.billing_address_snapshot || settings?.billing_address ? <p>{printReceipt.invoice.billing_address_snapshot || settings?.billing_address}</p> : null}
               </div>
               <div className="invoice-paper-meta">
-                <strong>EA-RCP-{printReceipt.payment.paid_at.replace(/-/g, '')}-{printReceipt.payment.id.slice(0, 6).toUpperCase()}</strong>
+                <strong>EA-RCP-{printReceipt.payment.paid_at.replace(/-/g, '')}-{printReceipt.payment.id.slice(0, 8).toUpperCase()}</strong>
                 <p>Tanggal pembayaran: {formatDate(printReceipt.payment.paid_at)}</p>
                 <p>Referensi invoice: {printReceipt.invoice.invoice_number}</p>
               </div>
@@ -866,7 +866,7 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
               <thead><tr><th>Keterangan</th><th>Detail</th></tr></thead>
               <tbody>
                 <tr><td>Tanggal pembayaran</td><td>{formatDate(printReceipt.payment.paid_at)}</td></tr>
-                <tr><td>Metode pembayaran</td><td>QRIS Shopee</td></tr>
+                <tr><td>Metode pembayaran</td><td>{printReceipt.payment.payment_method === 'qris_shopee' ? 'QRIS Shopee' : printReceipt.payment.payment_method}</td></tr>
                 {printReceipt.payment.reference ? <tr><td>Referensi transaksi</td><td>{printReceipt.payment.reference}</td></tr> : null}
                 {printReceipt.payment.notes ? <tr><td>Catatan</td><td>{printReceipt.payment.notes}</td></tr> : null}
                 <tr><td>Status verifikasi</td><td>Terverifikasi oleh admin pada {formatDate(printReceipt.payment.verified_at.slice(0, 10))}</td></tr>
