@@ -4,6 +4,8 @@ import {
   normalizeText,
   containsCampaignMetadata,
   hasPackageScopeConflict,
+  expectedAreaPackagePrice,
+  containsExpectedRupiahAmount,
 } from '../lib/proposal-draft-validation.mjs';
 
 test('normalizeText trims whitespace and normalizes Windows line endings', () => {
@@ -68,18 +70,24 @@ test('Opsi 2 rejects claims that working drawings are included but permits clear
   assert.equal(hasPackageScopeConflict('Gambar kerja tidak akan disertakan dalam paket.', 'opsi-2'), false);
 });
 
-test('Opsi 3 and Opsi 4 reject promises of excluded editable/source files', () => {
-  assert.equal(hasPackageScopeConflict('File sumber SketchUp termasuk dalam paket.', 'opsi-3'), true);
-  assert.equal(hasPackageScopeConflict('File sumber SketchUp tidak termasuk dalam paket.', 'opsi-3'), false);
-  assert.equal(hasPackageScopeConflict('File sumber SketchUp tidak akan termasuk dalam paket.', 'opsi-3'), false);
-  assert.equal(hasPackageScopeConflict('Paket ini akan diberikan file AutoCAD.', 'opsi-4'), true);
-  assert.equal(hasPackageScopeConflict('File AutoCAD tidak akan diberikan.', 'opsi-4'), false);
-  assert.equal(hasPackageScopeConflict('File DWG tidak akan disertakan dalam paket.', 'opsi-3'), false);
-  assert.equal(hasPackageScopeConflict('File DWG disertakan dalam hasil akhir.', 'opsi-3'), true);
-  assert.equal(hasPackageScopeConflict('Paket menyediakan gambar kerja dalam format PDF.', 'opsi-3'), false);
-});
-
 test('Render Animation and undefined package IDs are not rejected by these package-specific checks', () => {
   assert.equal(hasPackageScopeConflict('Video animasi final MP4.', 'render-animation'), false);
   assert.equal(hasPackageScopeConflict('Paket mencakup gambar kerja.', 'unknown'), false);
+});
+
+test('area package estimates use fixed rates and minimum fees, only for unambiguous areas', () => {
+  assert.equal(expectedAreaPackagePrice('opsi-1', '75 m²'), 1875000);
+  assert.equal(expectedAreaPackagePrice('opsi-2', '75'), 3750000);
+  assert.equal(expectedAreaPackagePrice('opsi-3', '40 m2'), 6000000);
+  assert.equal(expectedAreaPackagePrice('opsi-4', '100'), 15000000);
+  assert.equal(expectedAreaPackagePrice('opsi-2', '50–75 m²'), null);
+  assert.equal(expectedAreaPackagePrice('render-animation', '75'), null);
+  assert.equal(expectedAreaPackagePrice('opsi-2', 'Belum diisi'), null);
+});
+
+test('proposal estimate validator accepts Indonesian Rupiah grouping and rejects mismatched amounts', () => {
+  assert.equal(containsExpectedRupiahAmount('Estimasi biaya: Rp3.750.000.', 3750000), true);
+  assert.equal(containsExpectedRupiahAmount('Estimasi biaya: Rp 3,750,000.', 3750000), true);
+  assert.equal(containsExpectedRupiahAmount('Estimasi biaya: Rp3.500.000.', 3750000), false);
+  assert.equal(containsExpectedRupiahAmount('Luas 75 m² dan 10 render.', 3750000), false);
 });

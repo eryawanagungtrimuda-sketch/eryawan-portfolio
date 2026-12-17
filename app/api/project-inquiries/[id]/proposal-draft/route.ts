@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { isAllowedAdminEmail } from '@/lib/admin-auth';
 import { servicePackages } from '@/lib/service-packages';
-import { containsCampaignMetadata, hasPackageScopeConflict, normalizeText } from '@/lib/proposal-draft-validation.mjs';
+import { containsCampaignMetadata, containsExpectedRupiahAmount, expectedAreaPackagePrice, hasPackageScopeConflict, normalizeText } from '@/lib/proposal-draft-validation.mjs';
 
 type InquiryRow = {
   id: string;
@@ -85,28 +85,24 @@ Keamanan dan penggunaan data:
 - Jangan meminta atau mengulang informasi kontak yang tidak diperlukan. Email dan nomor WhatsApp tidak disertakan karena tidak diperlukan untuk menyusun isi.
 
 Aturan untuk draft proposal:
-- Gunakan Bahasa Indonesia yang profesional dan mudah dipahami.
-- Draft proposal boleh lebih lengkap karena berfungsi sebagai bahan review, bukan pesan WhatsApp.
-- Jangan menganggap project sudah disetujui.
-- Jangan memberikan harga final jika budget belum jelas.
-- Jangan menjanjikan timeline pasti jika data belum lengkap.
-- Jelaskan bahwa ruang lingkup, timeline, dan budget final perlu dikonfirmasi jika memang relevan.
-- Jangan membuat testimoni, award, klaim klien, atau detail proyek palsu.
-- Jangan mengarang layanan berlebihan.
-- Untuk informasi penting yang belum tersedia, gunakan frasa wajar seperti perlu dikonfirmasi.
-- Gunakan hanya informasi dari data inquiry. Jangan mengisi kekosongan dengan asumsi.
-
-Struktur wajib untuk draft proposal:
-1. Judul
-2. Salam Pembuka
-3. Ringkasan Kebutuhan
-4. Pemahaman Awal
-5. Rekomendasi Langkah Awal
-6. Ruang Lingkup Awal yang Mungkin
-7. Data Tambahan yang Perlu Dikonfirmasi
-8. Catatan Timeline dan Budget
-9. Penutup
-Jangan memasukkan bagian Pesan Follow-up WhatsApp ke dalam draft proposal. Balasan WhatsApp hanya boleh ada pada field followUpMessage.
+- Buat proposal bisnis yang to the point, ringkas, mudah dipindai di layar ponsel, dan berorientasi pada keputusan. Hindari gaya surat resmi yang panjang, basa-basi, paragraf berulang, dan penjelasan umum tentang manfaat desain.
+- Targetkan sekitar 180-300 kata dan cukup untuk satu halaman jika ditata sebagai dokumen. Gunakan judul dan poin-poin pendek, bukan paragraf panjang.
+- Gunakan struktur ringkas ini saja:
+  1. Judul proposal dan jenis/lokasi proyek (jika tersedia).
+  2. Kebutuhan utama (1-2 kalimat berdasarkan inquiry).
+  3. Rekomendasi paket dan alasan singkat (1-2 kalimat).
+  4. Lingkup dan hasil yang diterima (poin-poin akurat sesuai detail paket).
+  5. Estimasi biaya dan timeline (hanya jika ada dasar yang cukup; tandai estimasi dan hal yang masih perlu dikonfirmasi).
+  6. Langkah berikutnya (satu tindakan yang jelas).
+- Jangan menambahkan salam pembuka panjang, bagian “Pemahaman Awal” yang mengulang kebutuhan, atau penutup formal yang tidak menambah informasi.
+- Jangan menganggap proyek sudah disetujui atau membuat harga/timeline final tanpa dasar.
+- Jika paket memiliki tarif per m² dan luas proyek jelas, hitung estimasi dengan tarif paket × luas, tetapi tidak boleh di bawah minimum fee paket. Nyatakan sebagai estimasi awal yang harus dikonfirmasi. Jika luas tidak jelas atau belum tersedia, jangan menebak total biaya; sebutkan tarif paket dan tanyakan luas hanya jika diperlukan.
+- Gunakan hanya tarif, minimum fee, hasil kerja, batas render, bonus, dan pengecualian yang diberikan dalam detail paket. Jangan mengarang layanan atau menjanjikan hasil kerja di luar paket.
+- Jelaskan hanya pengecualian layanan yang relevan dengan kebutuhan inquiry, khususnya gambar kerja untuk Opsi 1/2. Hindari daftar pengecualian panjang jika tidak relevan.
+- Jangan mengangkat file kerja, file sumber, atau ekstensi file sebagai topik proposal kecuali calon klien secara eksplisit menanyakannya. Jangan menjanjikan penyerahan file sumber tanpa kesepakatan khusus.
+- Jangan membuat testimoni, award, klaim klien, detail proyek, atau jadwal pengerjaan palsu.
+- Sebutkan hanya data tambahan yang benar-benar dibutuhkan untuk langkah berikutnya, maksimal 3 poin.
+- Jangan memasukkan pesan WhatsApp ke dalam draft proposal. Balasan WhatsApp hanya boleh ada pada field followUpMessage.
 
 Aturan khusus untuk followUpMessage:
 - Ini balasan langsung untuk calon klien melalui WhatsApp, bukan proposal, surat formal, atau ringkasan seluruh proposal.
@@ -128,6 +124,16 @@ Output wajib berupa JSON valid dengan dua string: draft dan followUpMessage. Jan
     jenisKebutuhan: safeValue(data.jenis_kebutuhan),
     jenisProyek: safeValue(data.jenis_proyek),
     paketDiminati: selectedPackageLabel,
+    detailPaket: selectedPackage ? {
+      tarifPerM2: selectedPackage.pricingModel === "duration" ? null : selectedPackage.rate,
+      biayaMinimum: selectedPackage.minimumFee,
+      deskripsi: selectedPackage.description,
+      hasilKerja: selectedPackage.deliverables,
+      pengecualian: selectedPackage.exclusions.filter((item) => !/file sumber|sketchup|sketch\s*up|\.skp|\.layout|autocad|\.dwg|\.dxf/i.test(item)),
+      batasRender: selectedPackage.renderLimit,
+      modelHarga: selectedPackage.pricingModel || "area",
+      labelHarga: selectedPackage.priceLabel || null,
+    } : null,
     catatanLayanan: selectedPackageNote,
     lokasiProject: safeValue(data.lokasi_project),
     estimasiLuas: safeValue(data.estimasi_luas),
@@ -196,6 +202,11 @@ Output wajib berupa JSON valid dengan dua string: draft dan followUpMessage. Jan
       hasPackageScopeConflict(followUpMessage, data.paket_id)
     ) {
       return NextResponse.json({ error: 'Draft perlu ditinjau ulang karena lingkup paket tidak konsisten.' }, { status: 502 });
+    }
+
+    const expectedPrice = expectedAreaPackagePrice(data.paket_id || '', data.estimasi_luas || '');
+    if (expectedPrice !== null && !containsExpectedRupiahAmount(draft, expectedPrice)) {
+      return NextResponse.json({ error: 'Estimasi biaya pada draft tidak sesuai perhitungan paket dan luas. Silakan buat ulang atau tinjau secara manual.' }, { status: 502 });
     }
 
     return NextResponse.json({ draft, followUpMessage });
