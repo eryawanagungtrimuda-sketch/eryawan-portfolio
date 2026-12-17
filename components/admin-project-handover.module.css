@@ -1,0 +1,25 @@
+.field {
+  display: block;
+  color: rgba(255, 255, 255, 0.66);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.field input,
+.field textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.5rem;
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 5px;
+  background: rgba(255,255,255,0.035);
+  padding: 0.75rem 0.85rem;
+  color: #f4f1ea;
+  font-size: 0.9rem;
+  letter-spacing: normal;
+}
+.field input:focus,
+.field textarea:focus {
+  outline: 1px solid rgba(212,175,55,0.55);
+  border-color: rgba(212,175,55,0.55);
+}
