@@ -13,7 +13,7 @@ type Block =
   | { type: 'ol'; items: string[] }
   | { type: 'spacer' };
 
-const headingPattern = /^\*\*(.+)\*\*$/;
+const headingPattern = /^(?:#{1,3}\s+(.+)|\*\*(.+)\*\*)$/;
 const unorderedPattern = /^-\s+(.+)$/;
 const orderedPattern = /^\d+\.\s+(.+)$/;
 const inlineBoldPattern = /(\*\*[^*]+\*\*)/g;
@@ -58,7 +58,7 @@ function parseBlocks(content: string): Block[] {
     const headingMatch = line.match(headingPattern);
     if (headingMatch) {
       flushLists();
-      blocks.push({ type: 'heading', text: headingMatch[1].trim() });
+      blocks.push({ type: 'heading', text: (headingMatch[1] || headingMatch[2]).trim() });
       continue;
     }
 
