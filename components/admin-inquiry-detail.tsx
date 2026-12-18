@@ -244,7 +244,7 @@ export default function AdminInquiryDetail({ id }: { id: string }) {
       {proposalDraft ? <div className="space-y-3 rounded-xl border border-white/15 bg-black/20 p-4">
         <div>
           <h3 className="text-sm font-semibold text-[#F4F1EA]">Draft Proposal Awal</h3>
-          <p className="mt-1 text-xs text-white/60">Dokumen yang lebih lengkap untuk ditinjau atau disimpan, bukan balasan WhatsApp.</p>
+          <p className="mt-1 text-xs text-white/60">Tinjau isi proposal sebelum digunakan.</p>
         </div>
         <ProposalDraftRenderer content={proposalDraft} />
         <div className="flex flex-wrap gap-2">
