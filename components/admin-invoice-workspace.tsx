@@ -691,23 +691,6 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
             {busy === 'profile' ? 'Menyimpan…' : 'Simpan Kesepakatan'}
           </button>
         </div>
-        <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
-          <div>
-            <label htmlFor="invoice-total-fee">Total biaya proyek (rupiah)</label>
-            <input
-              id="invoice-total-fee"
-              type="number"
-              min="100"
-              step="1"
-              value={totalFeeInput}
-              onChange={(event) => setTotalFeeInput(event.target.value)}
-              placeholder="Contoh: 10000000"
-            />
-          </div>
-          <button type="button" onClick={saveProfile} disabled={busy === 'profile'} className="rounded-lg border border-white/20 px-4 py-3 text-xs font-bold uppercase tracking-wide text-white hover:border-[#D4AF37]/60 disabled:opacity-50">
-            {busy === 'profile' ? 'Menyimpan…' : 'Simpan Total Biaya'}
-          </button>
-        </div>
         {profile ? (
           <div className="grid gap-3 sm:grid-cols-3">
             {stages.map((item) => (
