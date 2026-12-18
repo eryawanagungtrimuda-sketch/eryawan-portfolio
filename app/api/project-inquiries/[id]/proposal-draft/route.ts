@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { isAllowedAdminEmail } from '@/lib/admin-auth';
 import { servicePackages } from '@/lib/service-packages';
-import { containsCampaignMetadata, containsExpectedRupiahAmount, expectedAreaPackagePrice, filterRoutineProposalExclusions, hasPackageScopeConflict, normalizeText } from '@/lib/proposal-draft-validation.mjs';
+import { containsCampaignMetadata, containsExpectedRupiahAmount, expectedAreaPackagePrice, filterRoutineProposalExclusions, hasPackageScopeConflict, normalizeText, expectedAreaPackagePriceRange } from '@/lib/proposal-draft-validation.mjs';
 
 type InquiryRow = {
   id: string;
@@ -96,7 +96,9 @@ Aturan untuk draft proposal:
   6. Langkah berikutnya (satu tindakan yang jelas).
 - Jangan menambahkan salam pembuka panjang, bagian “Pemahaman Awal” yang mengulang kebutuhan, atau penutup formal yang tidak menambah informasi.
 - Jangan menganggap proyek sudah disetujui atau membuat harga/timeline final tanpa dasar.
-- Jika paket memiliki tarif per m² dan luas proyek jelas, hitung estimasi dengan tarif paket × luas, tetapi tidak boleh di bawah minimum fee paket. Nyatakan sebagai estimasi awal yang harus dikonfirmasi. Jika luas tidak jelas atau belum tersedia, jangan menebak total biaya; sebutkan tarif paket dan tanyakan luas hanya jika diperlukan.
+- Jika paket memiliki tarif per m² dan luas proyek jelas, hitung estimasi dengan tarif paket × luas, tetapi tidak boleh di bawah minimum fee paket. Nyatakan sebagai estimasi awal yang harus dikonfirmasi. Jika luas berbentuk rentang, gunakan batas bawah dan atas secara terpisah dan terapkan minimum fee pada masing-masing batas; jangan mengalikan tarif dengan satu angka pilihan sendiri. Jika luas tidak jelas atau belum tersedia, jangan menebak total biaya; sebutkan tarif paket dan tanyakan luas hanya jika diperlukan.
+- Untuk Opsi 1–4, cantumkan 2 kali revisi sesuai ketentuan layanan. Untuk Render Animation mandiri, cantumkan 2 kali revisi ringan sesuai lingkup yang disepakati.
+- Timeline bukan durasi standar yang boleh ditebak. Jika inquiry tidak menyebut target waktu, tulis bahwa jadwal akan ditetapkan setelah luas, lingkup, dan kebutuhan proyek dikonfirmasi. Jika inquiry menyebut target waktu, sebut sebagai target yang perlu dikonfirmasi, bukan janji pengerjaan.
 - Gunakan hanya tarif, minimum fee, hasil kerja, batas render, bonus, dan pengecualian yang diberikan dalam detail paket. Jangan mengarang layanan atau menjanjikan hasil kerja di luar paket.
 - Sebutkan format hasil final sesuai paket: gambar render berupa PNG/JPG/JPEG; denah/layout dan gambar kerja berupa PDF; video Render Animation berupa MP4. Jangan menjanjikan file proyek/editable seperti SKP, LAYOUT, DWG, atau DXF sebagai hasil standar.
 - Jelaskan hanya pengecualian layanan yang relevan dengan kebutuhan inquiry, khususnya gambar kerja untuk Opsi 1/2. Hindari daftar pengecualian panjang jika tidak relevan.
@@ -125,6 +127,7 @@ Output wajib berupa JSON valid dengan dua string: draft dan followUpMessage. Jan
     jenisKebutuhan: safeValue(data.jenis_kebutuhan),
     jenisProyek: safeValue(data.jenis_proyek),
     paketDiminati: selectedPackageLabel,
+    estimasiBiayaRentang: expectedAreaPackagePriceRange(data.paket_id || '', data.estimasi_luas || ''),
     detailPaket: selectedPackage ? {
       tarifPerM2: selectedPackage.pricingModel === "duration" ? null : selectedPackage.rate,
       biayaMinimum: selectedPackage.minimumFee,
@@ -208,6 +211,15 @@ Output wajib berupa JSON valid dengan dua string: draft dan followUpMessage. Jan
     const expectedPrice = expectedAreaPackagePrice(data.paket_id || '', data.estimasi_luas || '');
     if (expectedPrice !== null && !containsExpectedRupiahAmount(draft, expectedPrice)) {
       return NextResponse.json({ error: 'Estimasi biaya pada draft tidak sesuai perhitungan paket dan luas. Silakan buat ulang atau tinjau secara manual.' }, { status: 502 });
+    }
+
+    const expectedPriceRange = expectedAreaPackagePriceRange(data.paket_id || '', data.estimasi_luas || '');
+    if (
+      expectedPriceRange !== null &&
+      (!containsExpectedRupiahAmount(draft, expectedPriceRange.minimum) ||
+        !containsExpectedRupiahAmount(draft, expectedPriceRange.maximum))
+    ) {
+      return NextResponse.json({ error: 'Rentang estimasi biaya pada draft tidak sesuai perhitungan paket dan luas. Silakan buat ulang atau tinjau secara manual.' }, { status: 502 });
     }
 
     return NextResponse.json({ draft, followUpMessage });

@@ -6,6 +6,7 @@ import {
   containsCampaignMetadata,
   hasPackageScopeConflict,
   expectedAreaPackagePrice,
+  expectedAreaPackagePriceRange,
   containsExpectedRupiahAmount,
 } from '../lib/proposal-draft-validation.mjs';
 
@@ -117,4 +118,21 @@ test('proposal estimate validator accepts Indonesian Rupiah grouping and rejects
   assert.equal(containsExpectedRupiahAmount('Estimasi biaya: Rp 3,750,000.', 3750000), true);
   assert.equal(containsExpectedRupiahAmount('Estimasi biaya: Rp3.500.000.', 3750000), false);
   assert.equal(containsExpectedRupiahAmount('Luas 75 m² dan 10 render.', 3750000), false);
+});
+
+test('area package estimate ranges apply minimum fees at both endpoints', () => {
+  assert.deepEqual(expectedAreaPackagePriceRange('opsi-2', '50–100 m²'), {
+    minimum: 3000000,
+    maximum: 5000000,
+  });
+  assert.deepEqual(expectedAreaPackagePriceRange('opsi-2', '50-75'), {
+    minimum: 3000000,
+    maximum: 3750000,
+  });
+  assert.deepEqual(expectedAreaPackagePriceRange('opsi-3', '50–100 m²'), {
+    minimum: 6000000,
+    maximum: 10000000,
+  });
+  assert.equal(expectedAreaPackagePriceRange('opsi-2', 'Belum diisi'), null);
+  assert.equal(expectedAreaPackagePriceRange('opsi-2', '100–50 m²'), null);
 });
