@@ -246,7 +246,23 @@ export default function AdminInquiryDetail({ id }: { id: string }) {
           <h3 className="text-sm font-semibold text-[#F4F1EA]">Draft Proposal Awal</h3>
           <p className="mt-1 text-xs text-white/60">Tinjau isi proposal sebelum digunakan.</p>
         </div>
-        <ProposalDraftRenderer content={proposalDraft} />
+        <label htmlFor="proposal-draft-editor" className="block text-sm font-medium text-white">Edit isi proposal</label>
+        <p className="text-xs leading-relaxed text-white/60">Anda dapat memperbarui luas terukur, paket, harga, lingkup pekerjaan, atau jadwal langsung di sini. Perubahan belum tersimpan sampai Anda menekan “Simpan Draft Proposal”. Menyimpan akan membuat versi baru dan mempertahankan versi sebelumnya.</p>
+        <textarea
+          id="proposal-draft-editor"
+          value={proposalDraft}
+          onChange={(event) => { setProposalDraft(event.target.value); setSaveMessage(''); }}
+          rows={18}
+          maxLength={12000}
+          spellCheck
+          className="min-h-[360px] w-full rounded-xl border border-white/15 bg-black/30 p-4 text-sm leading-relaxed text-white outline-none focus:border-[#D4AF37]/60 focus:ring-1 focus:ring-[#D4AF37]/30"
+          aria-label="Isi proposal yang dapat diedit"
+        />
+        <p className="text-xs text-white/50">{proposalDraft.length.toLocaleString('id-ID')} / 12.000 karakter</p>
+        <div className="rounded-xl border border-white/10 bg-black/15 p-3">
+          <p className="mb-2 text-xs font-medium text-white/70">Pratinjau proposal</p>
+          <ProposalDraftRenderer content={proposalDraft} />
+        </div>
         <div className="flex flex-wrap gap-2">
           <button onClick={() => copyText(proposalDraft, 'Draft berhasil disalin.')} className="rounded-full border border-white/20 px-4 py-2 text-xs">Salin Draft Proposal</button>
           <button onClick={saveProposalDraft} disabled={savingDraft} className="rounded-full border border-[#D4AF37]/45 px-4 py-2 text-xs text-[#D4AF37]">{savingDraft ? 'Menyimpan draft...' : 'Simpan Draft Proposal'}</button>
