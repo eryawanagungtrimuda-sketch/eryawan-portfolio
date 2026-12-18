@@ -125,7 +125,7 @@ export type ProjectInquiry = {
 };
 
 
-export type ProjectInquiryProposalDraftStatus = 'draft' | 'used' | 'archived';
+export type ProjectInquiryProposalDraftStatus = 'draft' | 'final' | 'used' | 'archived';
 
 export type ProjectInquiryProposalDraft = {
   id: string;
