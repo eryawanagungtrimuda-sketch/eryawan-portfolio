@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { isAllowedAdminEmail } from '@/lib/admin-auth';
 
-const allowedStatuses = ['draft', 'used', 'archived'] as const;
+const allowedStatuses = ['draft', 'final', 'used', 'archived'] as const;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 async function getAuthedSupabase(request: Request) {
@@ -63,6 +63,19 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       .neq('id', draftId);
 
     if (resetError) return NextResponse.json({ error: 'Gagal memperbarui status draft proposal.' }, { status: 500 });
+  }
+
+  // Keep one active Final proposal per inquiry. Preserve the previous Final
+  // version in history as archived rather than deleting it.
+  if (body.status === 'final') {
+    const { error: archiveError } = await auth.supabase
+      .from('project_inquiry_proposal_drafts')
+      .update({ status: 'archived' })
+      .eq('inquiry_id', id)
+      .eq('status', 'final')
+      .neq('id', draftId);
+
+    if (archiveError) return NextResponse.json({ error: 'Gagal mengarsipkan versi Final sebelumnya.' }, { status: 500 });
   }
 
   const { data, error } = await auth.supabase
