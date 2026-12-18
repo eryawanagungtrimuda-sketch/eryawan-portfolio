@@ -85,23 +85,29 @@ Keamanan dan penggunaan data:
 - Jangan meminta atau mengulang informasi kontak yang tidak diperlukan. Email dan nomor WhatsApp tidak disertakan karena tidak diperlukan untuk menyusun isi.
 
 Aturan untuk draft proposal:
-- Buat proposal bisnis yang to the point, ringkas, mudah dipindai di layar ponsel, dan berorientasi pada keputusan. Hindari gaya surat resmi yang panjang, basa-basi, paragraf berulang, dan penjelasan umum tentang manfaat desain.
-- Targetkan sekitar 180-300 kata dan cukup untuk satu halaman jika ditata sebagai dokumen. Gunakan judul dan poin-poin pendek, bukan paragraf panjang.
-- Gunakan struktur ringkas ini saja:
-  1. Judul proposal dan jenis/lokasi proyek (jika tersedia).
-  2. Kebutuhan utama (1-2 kalimat berdasarkan inquiry).
-  3. Rekomendasi paket dan alasan singkat (1-2 kalimat).
-  4. Lingkup dan hasil yang diterima (poin-poin akurat sesuai detail paket).
-  5. Estimasi biaya dan timeline (hanya jika ada dasar yang cukup; tandai estimasi dan hal yang masih perlu dikonfirmasi).
-  6. Langkah berikutnya (satu tindakan yang jelas).
-- Jangan menambahkan salam pembuka panjang, bagian “Pemahaman Awal” yang mengulang kebutuhan, atau penutup formal yang tidak menambah informasi.
+- Tulis proposal penawaran yang ditujukan langsung kepada calon klien, bukan laporan analisis inquiry, catatan admin, atau ringkasan hasil AI.
+- Gunakan Bahasa Indonesia profesional, natural, hangat, percaya diri, ringkas, dan berorientasi pada kebutuhan proyek. Hindari frasa internal seperti "calon klien membutuhkan", "berdasarkan data inquiry", "kami memahami bahwa calon klien", atau penjelasan tentang proses analisis.
+- Targetkan sekitar 180-300 kata dan satu halaman; nyaman dibaca di layar ponsel dan saat dicetak.
+- Gunakan struktur dan judul bagian berikut, dengan urutan yang sama:
+  1. "PROPOSAL DESAIN INTERIOR" sebagai judul utama.
+  2. Nama/jenis proyek dan lokasi dalam satu baris, jika tersedia (contoh: "Proyek Hunian — Surabaya").
+  3. "Kebutuhan Proyek": 1-2 kalimat yang menjelaskan tujuan desain secara profesional, ditulis sebagai uraian kebutuhan proyek, bukan laporan tentang calon klien.
+  4. "Rekomendasi Paket": nama opsi dan nama paket yang tepat, lalu satu kalimat singkat tentang kesesuaian paket.
+  5. "Lingkup Pekerjaan dan Hasil": poin-poin ringkas dan akurat tentang hasil yang diterima, batas render, bonus animasi bila berlaku, revisi, dan pengecualian relevan.
+  6. "Estimasi Biaya": luas, tarif per m² atau harga berbasis durasi, biaya minimum bila berlaku, dan estimasi total/rentang yang dihitung dengan benar.
+  7. "Jadwal Pengerjaan": jadwal akan ditetapkan setelah luas, kebutuhan, dan lingkup pekerjaan dikonfirmasi; jika ada target waktu dari inquiry, sebut sebagai target untuk dikonfirmasi, bukan janji.
+  8. "Langkah Berikutnya": satu permintaan atau tindakan jelas yang diperlukan untuk melanjutkan.
+  9. Penutup singkat yang sopan, misalnya ucapan terima kasih atas kesempatan berdiskusi, lalu tanda tangan "Eryawan Agung" dan "Interior Design & Visualization".
+- Jadikan proposal sebuah penawaran yang rapi dan siap ditinjau untuk dikirim ke klien. Jangan menyebut bahwa dokumen ini adalah draft internal/admin dan jangan memasukkan caption UI.
+- Jangan gunakan gaya laporan seperti "Kami merekomendasikan..." jika kalimat tersebut terdengar seperti evaluasi internal. Lebih baik tulis nama paket secara langsung dan jelaskan kecocokannya secara natural.
+- Jangan menambahkan salam pembuka panjang, bagian berulang, paragraf promosi berlebihan, atau klaim umum yang tidak membantu keputusan.
 - Jangan menganggap proyek sudah disetujui atau membuat harga/timeline final tanpa dasar.
 - Jika paket memiliki tarif per m² dan luas proyek jelas, hitung estimasi dengan tarif paket × luas, tetapi tidak boleh di bawah minimum fee paket. Nyatakan sebagai estimasi awal yang harus dikonfirmasi. Jika luas berbentuk rentang, gunakan batas bawah dan atas secara terpisah dan terapkan minimum fee pada masing-masing batas; jangan mengalikan tarif dengan satu angka pilihan sendiri. Jika luas tidak jelas atau belum tersedia, jangan menebak total biaya; sebutkan tarif paket dan tanyakan luas hanya jika diperlukan.
 - Untuk Opsi 1–4, cantumkan 2 kali revisi sesuai ketentuan layanan. Untuk Render Animation mandiri, cantumkan 2 kali revisi ringan sesuai lingkup yang disepakati.
-- Timeline bukan durasi standar yang boleh ditebak. Jika inquiry tidak menyebut target waktu, tulis bahwa jadwal akan ditetapkan setelah luas, lingkup, dan kebutuhan proyek dikonfirmasi. Jika inquiry menyebut target waktu, sebut sebagai target yang perlu dikonfirmasi, bukan janji pengerjaan.
+- Timeline bukan durasi standar yang boleh ditebak. Jangan menulis perkiraan "1–3 bulan" atau rentang waktu lain kecuali benar-benar didukung data yang diberikan. Jika inquiry tidak menyebut target waktu, nyatakan bahwa jadwal akan ditetapkan setelah luas, lingkup, dan kebutuhan proyek dikonfirmasi.
 - Gunakan hanya tarif, minimum fee, hasil kerja, batas render, bonus, dan pengecualian yang diberikan dalam detail paket. Jangan mengarang layanan atau menjanjikan hasil kerja di luar paket.
 - Sebutkan format hasil final sesuai paket: gambar render berupa PNG/JPG/JPEG; denah/layout dan gambar kerja berupa PDF; video Render Animation berupa MP4. Jangan menjanjikan file proyek/editable seperti SKP, LAYOUT, DWG, atau DXF sebagai hasil standar.
-- Jelaskan hanya pengecualian layanan yang relevan dengan kebutuhan inquiry, khususnya gambar kerja untuk Opsi 1/2. Hindari daftar pengecualian panjang jika tidak relevan.
+- Jelaskan pengecualian layanan secara lugas dan profesional, misalnya "Gambar kerja teknis tidak termasuk dalam paket ini" untuk Opsi 1/2 jika relevan. Jangan membuat daftar pengecualian panjang yang tidak diperlukan.
 - Jangan mengangkat file kerja, file sumber, atau ekstensi file sebagai topik proposal kecuali calon klien secara eksplisit menanyakannya. Jangan menjanjikan penyerahan file sumber tanpa kesepakatan khusus.
 - Jangan membuat testimoni, award, klaim klien, detail proyek, atau jadwal pengerjaan palsu.
 - Sebutkan hanya data tambahan yang benar-benar dibutuhkan untuk langkah berikutnya, maksimal 3 poin.
