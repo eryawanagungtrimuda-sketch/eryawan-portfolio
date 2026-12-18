@@ -278,6 +278,16 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
     [invoices],
   );
 
+  const agreementReady = Boolean(
+    profile?.agreement_confirmed_at &&
+    profile.agreement_confirmed_by &&
+    Number(profile.agreed_area_m2) > 0 &&
+    profile.agreed_package?.trim() &&
+    profile.agreed_scope?.trim() &&
+    profile.agreed_schedule?.trim() &&
+    profile.client_approval_reference?.trim()
+  );
+
   const printInvoice = useMemo(
     () => invoices.find((invoice) => invoice.id === printInvoiceId) || null,
     [invoices, printInvoiceId],
@@ -732,12 +742,12 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
             <input id="invoice-due-date" type="date" min={issueDate} value={dueDate} onChange={(event) => setDueDate(event.target.value)} />
           </div>
           <div className="flex items-end">
-            <button type="button" onClick={createInvoice} disabled={!profile || activeStages.includes(stage) || busy === 'create-invoice'} className="w-full rounded-lg bg-[#D4AF37] px-4 py-3 text-xs font-bold uppercase tracking-wide text-black disabled:cursor-not-allowed disabled:opacity-40">
+            <button type="button" onClick={createInvoice} disabled={!agreementReady || activeStages.includes(stage) || busy === 'create-invoice'} className="w-full rounded-lg bg-[#D4AF37] px-4 py-3 text-xs font-bold uppercase tracking-wide text-black disabled:cursor-not-allowed disabled:opacity-40">
               {busy === 'create-invoice' ? 'Membuat…' : 'Buat Draf Invoice'}
             </button>
           </div>
         </div>
-        {!profile ? <p className="text-xs text-amber-100/80">Simpan total biaya proyek terlebih dahulu untuk mengaktifkan pembuatan invoice.</p> : null}
+        {!agreementReady ? <p className="text-xs text-amber-100/80">Lengkapi rincian kesepakatan, catat referensi persetujuan tertulis, lalu centang konfirmasi dan simpan sebelum membuat invoice.</p> : null}
         {activeStages.length === stages.length ? <p className="text-xs text-white/45">Semua termin sudah memiliki invoice aktif. Batalkan invoice yang salah sebelum membuat pengganti.</p> : null}
       </section>
 
