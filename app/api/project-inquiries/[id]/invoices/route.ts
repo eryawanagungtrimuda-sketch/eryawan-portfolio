@@ -170,11 +170,11 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     current.agreed_schedule !== agreedSchedule ||
     current.client_approval_reference !== approvalReference
   ));
-  const changedAfterInvoice = Boolean(current && (
+  const changedAfterInvoice = !current || Boolean(
     agreementDetailsChanged ||
     !current.agreement_confirmed_at ||
     !current.agreement_confirmed_by
-  ));
+  );
   if (hasInvoices && changedAfterInvoice) {
     return NextResponse.json({
       error: 'Kesepakatan tidak dapat diubah setelah invoice dibuat. Tinjau perubahan melalui admin sebelum membuat invoice pengganti.',
