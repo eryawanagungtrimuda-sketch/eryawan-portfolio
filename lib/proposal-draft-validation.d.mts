@@ -6,4 +6,5 @@ export function containsCampaignMetadata(
 ): boolean;
 export function hasPackageScopeConflict(text: string, packageId: string | null): boolean;
 export function expectedAreaPackagePrice(packageId: string, areaText: string): number | null;
+export function expectedAreaPackagePriceRange(packageId: string, areaText: string): { minimum: number; maximum: number } | null;
 export function containsExpectedRupiahAmount(text: string, amount: number): boolean;
