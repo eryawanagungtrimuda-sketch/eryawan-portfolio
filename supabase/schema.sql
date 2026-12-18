@@ -102,7 +102,7 @@ create table if not exists public.project_inquiry_proposal_drafts (
   title text not null,
   draft_content text not null,
   follow_up_message text,
-  status text not null default 'draft' check (status in ('draft', 'used', 'archived')),
+  status text not null default 'draft' check (status in ('draft', 'final', 'used', 'archived')),
   version integer not null default 1,
   model text,
   created_by text,
@@ -500,7 +500,7 @@ for update to authenticated
 using (public.is_admin())
 with check (
   public.is_admin()
-  and status in ('draft', 'used', 'archived')
+  and status in ('draft', 'final', 'used', 'archived')
 );
 
 -- Push subscriptions are private and manageable only by the configured admin.
