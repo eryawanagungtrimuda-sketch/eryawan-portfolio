@@ -213,6 +213,15 @@ Output wajib berupa JSON valid dengan dua string: draft dan followUpMessage. Jan
       return NextResponse.json({ error: 'Estimasi biaya pada draft tidak sesuai perhitungan paket dan luas. Silakan buat ulang atau tinjau secara manual.' }, { status: 502 });
     }
 
+    const expectedPriceRange = expectedAreaPackagePriceRange(data.paket_id || '', data.estimasi_luas || '');
+    if (
+      expectedPriceRange !== null &&
+      (!containsExpectedRupiahAmount(draft, expectedPriceRange.minimum) ||
+        !containsExpectedRupiahAmount(draft, expectedPriceRange.maximum))
+    ) {
+      return NextResponse.json({ error: 'Rentang estimasi biaya pada draft tidak sesuai perhitungan paket dan luas. Silakan buat ulang atau tinjau secara manual.' }, { status: 502 });
+    }
+
     return NextResponse.json({ draft, followUpMessage });
   } catch {
     return NextResponse.json({ error: 'Draft proposal belum berhasil dibuat. Silakan coba lagi.' }, { status: 500 });
