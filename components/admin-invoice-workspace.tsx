@@ -647,23 +647,23 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
         <div className="grid gap-4 md:grid-cols-2">
           <div>
             <label htmlFor="invoice-agreed-area">Luas desain final (m²)</label>
-            <input id="invoice-agreed-area" type="number" min="0.1" step="0.1" value={agreedAreaInput} onChange={(event) => setAgreedAreaInput(event.target.value)} placeholder="Contoh: 75" />
+            <input id="invoice-agreed-area" type="number" min="0.1" step="0.1" value={agreedAreaInput} onChange={(event) => { setAgreedAreaInput(event.target.value); setAgreementConfirmed(false); }} placeholder="Contoh: 75" />
           </div>
           <div>
             <label htmlFor="invoice-agreed-package">Paket desain yang disepakati</label>
-            <input id="invoice-agreed-package" value={agreedPackageInput} onChange={(event) => setAgreedPackageInput(event.target.value)} placeholder="Contoh: Opsi 2 — 3D Modeling & Render Interior" />
+            <input id="invoice-agreed-package" value={agreedPackageInput} onChange={(event) => { setAgreedPackageInput(event.target.value); setAgreementConfirmed(false); }} placeholder="Contoh: Opsi 2 — 3D Modeling & Render Interior" />
           </div>
           <div className="md:col-span-2">
             <label htmlFor="invoice-agreed-scope">Lingkup pekerjaan final</label>
-            <textarea id="invoice-agreed-scope" rows={3} value={agreedScopeInput} onChange={(event) => setAgreedScopeInput(event.target.value)} placeholder="Tuliskan hasil pekerjaan, jumlah render, revisi, dan pengecualian yang disepakati." />
+            <textarea id="invoice-agreed-scope" rows={3} value={agreedScopeInput} onChange={(event) => { setAgreedScopeInput(event.target.value); setAgreementConfirmed(false); }} placeholder="Tuliskan hasil pekerjaan, jumlah render, revisi, dan pengecualian yang disepakati." />
           </div>
           <div>
             <label htmlFor="invoice-agreed-schedule">Jadwal pengerjaan yang disepakati</label>
-            <input id="invoice-agreed-schedule" value={agreedScheduleInput} onChange={(event) => setAgreedScheduleInput(event.target.value)} placeholder="Contoh: mulai setelah DP diterima" />
+            <input id="invoice-agreed-schedule" value={agreedScheduleInput} onChange={(event) => { setAgreedScheduleInput(event.target.value); setAgreementConfirmed(false); }} placeholder="Contoh: mulai setelah DP diterima" />
           </div>
           <div>
             <label htmlFor="invoice-approval-reference">Referensi persetujuan klien</label>
-            <input id="invoice-approval-reference" value={approvalReferenceInput} onChange={(event) => setApprovalReferenceInput(event.target.value)} placeholder="Contoh: WhatsApp, 18 Des 2026" />
+            <input id="invoice-approval-reference" value={approvalReferenceInput} onChange={(event) => { setApprovalReferenceInput(event.target.value); setAgreementConfirmed(false); }} placeholder="Contoh: WhatsApp, 18 Des 2026" />
           </div>
         </div>
         <label className="flex items-start gap-3 rounded-lg border border-white/10 p-3 text-sm text-white/80">
@@ -683,7 +683,7 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
               min="100"
               step="1"
               value={totalFeeInput}
-              onChange={(event) => setTotalFeeInput(event.target.value)}
+              onChange={(event) => { setTotalFeeInput(event.target.value); setAgreementConfirmed(false); }}
               placeholder="Contoh: 10000000"
             />
           </div>
