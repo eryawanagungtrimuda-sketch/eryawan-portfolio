@@ -162,14 +162,18 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
   const hasInvoices = (existingInvoices.data || []).length > 0;
   const current = existingProfile.data;
-  const changedAfterInvoice = Boolean(current && (
+  const agreementDetailsChanged = Boolean(current && (
     Number(current.agreed_total_fee) !== totalFee ||
     Number(current.agreed_area_m2) !== areaM2 ||
     current.agreed_package !== agreedPackage ||
     current.agreed_scope !== agreedScope ||
     current.agreed_schedule !== agreedSchedule ||
-    current.client_approval_reference !== approvalReference ||
-    !current.agreement_confirmed_at
+    current.client_approval_reference !== approvalReference
+  ));
+  const changedAfterInvoice = Boolean(current && (
+    agreementDetailsChanged ||
+    !current.agreement_confirmed_at ||
+    !current.agreement_confirmed_by
   ));
   if (hasInvoices && changedAfterInvoice) {
     return NextResponse.json({
@@ -185,8 +189,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     agreed_scope: agreedScope,
     agreed_schedule: agreedSchedule,
     client_approval_reference: approvalReference,
-    agreement_confirmed_at: current?.agreement_confirmed_at || new Date().toISOString(),
-    agreement_confirmed_by: current?.agreement_confirmed_by || auth.email,
+    agreement_confirmed_at: agreementDetailsChanged || !current?.agreement_confirmed_at ? new Date().toISOString() : current.agreement_confirmed_at,
+    agreement_confirmed_by: agreementDetailsChanged || !current?.agreement_confirmed_by ? auth.email : current.agreement_confirmed_by,
     created_by: auth.email,
   };
   const saved = existingProfile.data
