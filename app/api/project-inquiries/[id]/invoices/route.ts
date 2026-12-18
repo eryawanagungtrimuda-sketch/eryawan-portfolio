@@ -50,7 +50,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const [profileResult, invoicesResult] = await Promise.all([
     auth.supabase
       .from('project_inquiry_billing_profiles')
-      .select('id,inquiry_id,agreed_total_fee,created_by,created_at,updated_at')
+      .select('id,inquiry_id,agreed_total_fee,agreed_area_m2,agreed_package,agreed_scope,agreed_schedule,client_approval_reference,agreement_confirmed_at,agreement_confirmed_by,created_by,created_at,updated_at')
       .eq('inquiry_id', id)
       .maybeSingle(),
     auth.supabase
@@ -135,10 +135,22 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     return NextResponse.json({ error: 'Total biaya yang disepakati minimal Rp100 dan harus berupa angka rupiah yang valid.' }, { status: 400 });
   }
 
+  const areaM2 = Number(body.agreedAreaM2);
+  const agreedPackage = safeText(body.agreedPackage, 180);
+  const agreedScope = safeText(body.agreedScope, 4000);
+  const agreedSchedule = safeText(body.agreedSchedule, 500);
+  const approvalReference = safeText(body.clientApprovalReference, 500);
+  if (!Number.isFinite(areaM2) || areaM2 <= 0 || areaM2 > 1000000) {
+    return NextResponse.json({ error: 'Luas desain final harus berupa angka lebih dari 0 m².' }, { status: 400 });
+  }
+  if (!agreedPackage || !agreedScope || !agreedSchedule || !approvalReference || body.agreementConfirmed !== true) {
+    return NextResponse.json({ error: 'Lengkapi paket, lingkup pekerjaan, jadwal, referensi persetujuan klien, dan konfirmasi kesepakatan sebelum menyimpan.' }, { status: 400 });
+  }
+
   const [existingProfile, existingInvoices] = await Promise.all([
     auth.supabase
       .from('project_inquiry_billing_profiles')
-      .select('id,agreed_total_fee')
+      .select('id,agreed_total_fee,agreed_area_m2,agreed_package,agreed_scope,agreed_schedule,client_approval_reference,agreement_confirmed_at,agreement_confirmed_by')
       .eq('inquiry_id', id)
       .maybeSingle(),
     auth.supabase.from('project_invoices').select('id').eq('inquiry_id', id).neq('invoice_status', 'cancelled').limit(1),
@@ -149,13 +161,38 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   }
 
   const hasInvoices = (existingInvoices.data || []).length > 0;
-  if (hasInvoices && existingProfile.data && Number(existingProfile.data.agreed_total_fee) !== totalFee) {
+  const current = existingProfile.data;
+  const agreementDetailsChanged = Boolean(current && (
+    Number(current.agreed_total_fee) !== totalFee ||
+    Number(current.agreed_area_m2) !== areaM2 ||
+    current.agreed_package !== agreedPackage ||
+    current.agreed_scope !== agreedScope ||
+    current.agreed_schedule !== agreedSchedule ||
+    current.client_approval_reference !== approvalReference
+  ));
+  const changedAfterInvoice = !current || Boolean(
+    agreementDetailsChanged ||
+    !current.agreement_confirmed_at ||
+    !current.agreement_confirmed_by
+  );
+  if (hasInvoices && changedAfterInvoice) {
     return NextResponse.json({
-      error: 'Total biaya tidak dapat diubah setelah invoice dibuat. Batalkan invoice yang keliru dan tinjau perubahan melalui admin sebelum membuat invoice baru.',
+      error: 'Kesepakatan tidak dapat diubah setelah invoice dibuat. Tinjau perubahan melalui admin sebelum membuat invoice pengganti.',
     }, { status: 409 });
   }
 
-  const values = { inquiry_id: id, agreed_total_fee: totalFee, created_by: auth.email };
+  const values = {
+    inquiry_id: id,
+    agreed_total_fee: totalFee,
+    agreed_area_m2: areaM2,
+    agreed_package: agreedPackage,
+    agreed_scope: agreedScope,
+    agreed_schedule: agreedSchedule,
+    client_approval_reference: approvalReference,
+    agreement_confirmed_at: agreementDetailsChanged || !current?.agreement_confirmed_at ? new Date().toISOString() : current.agreement_confirmed_at,
+    agreement_confirmed_by: agreementDetailsChanged || !current?.agreement_confirmed_by ? auth.email : current.agreement_confirmed_by,
+    created_by: auth.email,
+  };
   const saved = existingProfile.data
     ? await auth.supabase.from('project_inquiry_billing_profiles').update(values).eq('inquiry_id', id).select('*').single()
     : await auth.supabase.from('project_inquiry_billing_profiles').insert(values).select('*').single();
@@ -202,6 +239,21 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const dueDate = body.dueDate;
   if (!isIsoDate(dueDate) || dueDate < issueDate) {
     return NextResponse.json({ error: 'Tanggal jatuh tempo harus sama atau setelah tanggal invoice.' }, { status: 400 });
+  }
+
+  const { data: agreement, error: agreementError } = await auth.supabase
+    .from('project_inquiry_billing_profiles')
+    .select('agreed_area_m2,agreed_package,agreed_scope,agreed_schedule,client_approval_reference,agreement_confirmed_at,agreement_confirmed_by')
+    .eq('inquiry_id', id)
+    .maybeSingle();
+
+  if (agreementError) {
+    return NextResponse.json({ error: 'Gagal memeriksa konfirmasi kesepakatan.' }, { status: 500 });
+  }
+  if (!agreement || !agreement.agreement_confirmed_at || !agreement.agreement_confirmed_by ||
+      !Number(agreement.agreed_area_m2) || !agreement.agreed_package ||
+      !agreement.agreed_scope || !agreement.agreed_schedule || !agreement.client_approval_reference) {
+    return NextResponse.json({ error: 'Invoice belum dapat dibuat. Lengkapi dan konfirmasi kesepakatan proyek terlebih dahulu.' }, { status: 409 });
   }
 
   const { data, error } = await auth.supabase.rpc('create_project_invoice', {

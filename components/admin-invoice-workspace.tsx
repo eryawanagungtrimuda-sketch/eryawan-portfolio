@@ -21,6 +21,13 @@ type BillingProfile = {
   id: string;
   inquiry_id: string;
   agreed_total_fee: number;
+  agreed_area_m2: number | null;
+  agreed_package: string | null;
+  agreed_scope: string | null;
+  agreed_schedule: string | null;
+  client_approval_reference: string | null;
+  agreement_confirmed_at: string | null;
+  agreement_confirmed_by: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -167,6 +174,12 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
   const [settings, setSettings] = useState<InvoiceSettings | null>(null);
   const [invoices, setInvoices] = useState<InvoiceRecord[]>([]);
   const [totalFeeInput, setTotalFeeInput] = useState('');
+  const [agreedAreaInput, setAgreedAreaInput] = useState('');
+  const [agreedPackageInput, setAgreedPackageInput] = useState('');
+  const [agreedScopeInput, setAgreedScopeInput] = useState('');
+  const [agreedScheduleInput, setAgreedScheduleInput] = useState('');
+  const [approvalReferenceInput, setApprovalReferenceInput] = useState('');
+  const [agreementConfirmed, setAgreementConfirmed] = useState(false);
   const [stage, setStage] = useState<Stage>('dp');
   const [issueDate, setIssueDate] = useState(localDateString());
   const [dueDate, setDueDate] = useState(addCalendarDays(localDateString(), 3));
@@ -216,6 +229,12 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
         setProfile(invoiceJson.profile || null);
         setInvoices((invoiceJson.invoices || []) as InvoiceRecord[]);
         setTotalFeeInput(invoiceJson.profile ? String(invoiceJson.profile.agreed_total_fee) : '');
+        setAgreedAreaInput(invoiceJson.profile?.agreed_area_m2 == null ? '' : String(invoiceJson.profile.agreed_area_m2));
+        setAgreedPackageInput(invoiceJson.profile?.agreed_package || '');
+        setAgreedScopeInput(invoiceJson.profile?.agreed_scope || '');
+        setAgreedScheduleInput(invoiceJson.profile?.agreed_schedule || '');
+        setApprovalReferenceInput(invoiceJson.profile?.client_approval_reference || '');
+        setAgreementConfirmed(Boolean(invoiceJson.profile?.agreement_confirmed_at));
       }
 
       if (!results[1].ok) {
@@ -257,6 +276,16 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
   const activeStages = useMemo(
     () => invoices.filter((invoice) => invoice.invoice_status !== 'cancelled').map((invoice) => invoice.installment_stage),
     [invoices],
+  );
+
+  const agreementReady = Boolean(
+    profile?.agreement_confirmed_at &&
+    profile.agreement_confirmed_by &&
+    Number(profile.agreed_area_m2) > 0 &&
+    profile.agreed_package?.trim() &&
+    profile.agreed_scope?.trim() &&
+    profile.agreed_schedule?.trim() &&
+    profile.client_approval_reference?.trim()
   );
 
   const printInvoice = useMemo(
@@ -362,7 +391,15 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
     try {
       const response = await authedFetch('/api/project-inquiries/' + inquiryId + '/invoices', {
         method: 'PATCH',
-        body: JSON.stringify({ agreedTotalFee: total }),
+        body: JSON.stringify({
+          agreedTotalFee: total,
+          agreedAreaM2: agreedAreaInput,
+          agreedPackage: agreedPackageInput,
+          agreedScope: agreedScopeInput,
+          agreedSchedule: agreedScheduleInput,
+          clientApprovalReference: approvalReferenceInput,
+          agreementConfirmed,
+        }),
       });
       const json = await response.json();
       if (!response.ok) {
@@ -604,6 +641,36 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
 
       <section className="space-y-4 rounded-xl border border-white/10 bg-black/20 p-4">
         <div>
+          <h3 className="text-base font-semibold text-white">Konfirmasi kesepakatan proyek</h3>
+          <p className="mt-1 text-xs leading-5 text-white/50">Lengkapi rincian final yang disetujui klien sebelum membuat invoice. Catat referensi persetujuan tertulis, misalnya tanggal atau konteks percakapan WhatsApp. Ini adalah catatan admin, bukan pengiriman pesan otomatis.</p>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <div>
+            <label htmlFor="invoice-agreed-area">Luas desain final (m²)</label>
+            <input id="invoice-agreed-area" type="number" min="0.1" step="0.1" value={agreedAreaInput} onChange={(event) => { setAgreedAreaInput(event.target.value); setAgreementConfirmed(false); }} placeholder="Contoh: 75" />
+          </div>
+          <div>
+            <label htmlFor="invoice-agreed-package">Paket desain yang disepakati</label>
+            <input id="invoice-agreed-package" value={agreedPackageInput} onChange={(event) => { setAgreedPackageInput(event.target.value); setAgreementConfirmed(false); }} placeholder="Contoh: Opsi 2 — 3D Modeling & Render Interior" />
+          </div>
+          <div className="md:col-span-2">
+            <label htmlFor="invoice-agreed-scope">Lingkup pekerjaan final</label>
+            <textarea id="invoice-agreed-scope" rows={3} value={agreedScopeInput} onChange={(event) => { setAgreedScopeInput(event.target.value); setAgreementConfirmed(false); }} placeholder="Tuliskan hasil pekerjaan, jumlah render, revisi, dan pengecualian yang disepakati." />
+          </div>
+          <div>
+            <label htmlFor="invoice-agreed-schedule">Jadwal pengerjaan yang disepakati</label>
+            <input id="invoice-agreed-schedule" value={agreedScheduleInput} onChange={(event) => { setAgreedScheduleInput(event.target.value); setAgreementConfirmed(false); }} placeholder="Contoh: mulai setelah DP diterima" />
+          </div>
+          <div>
+            <label htmlFor="invoice-approval-reference">Referensi persetujuan klien</label>
+            <input id="invoice-approval-reference" value={approvalReferenceInput} onChange={(event) => { setApprovalReferenceInput(event.target.value); setAgreementConfirmed(false); }} placeholder="Contoh: WhatsApp, 18 Des 2026" />
+          </div>
+        </div>
+        <label className="flex items-start gap-3 rounded-lg border border-white/10 p-3 text-sm text-white/80">
+          <input type="checkbox" checked={agreementConfirmed} onChange={(event) => setAgreementConfirmed(event.target.checked)} className="mt-1" />
+          <span>Saya mengonfirmasi bahwa luas, paket, lingkup pekerjaan, jadwal, dan harga final telah disetujui klien secara tertulis.</span>
+        </label>
+        <div>
           <h3 className="text-base font-semibold text-white">Total biaya proyek yang disepakati</h3>
           <p className="mt-1 text-xs leading-5 text-white/50">Masukkan nilai final yang sudah disepakati dengan klien, bukan perkiraan budget dari formulir inquiry.</p>
         </div>
@@ -616,12 +683,12 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
               min="100"
               step="1"
               value={totalFeeInput}
-              onChange={(event) => setTotalFeeInput(event.target.value)}
+              onChange={(event) => { setTotalFeeInput(event.target.value); setAgreementConfirmed(false); }}
               placeholder="Contoh: 10000000"
             />
           </div>
           <button type="button" onClick={saveProfile} disabled={busy === 'profile'} className="rounded-lg border border-white/20 px-4 py-3 text-xs font-bold uppercase tracking-wide text-white hover:border-[#D4AF37]/60 disabled:opacity-50">
-            {busy === 'profile' ? 'Menyimpan…' : 'Simpan Total Biaya'}
+            {busy === 'profile' ? 'Menyimpan…' : 'Simpan Kesepakatan'}
           </button>
         </div>
         {profile ? (
@@ -658,12 +725,12 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
             <input id="invoice-due-date" type="date" min={issueDate} value={dueDate} onChange={(event) => setDueDate(event.target.value)} />
           </div>
           <div className="flex items-end">
-            <button type="button" onClick={createInvoice} disabled={!profile || activeStages.includes(stage) || busy === 'create-invoice'} className="w-full rounded-lg bg-[#D4AF37] px-4 py-3 text-xs font-bold uppercase tracking-wide text-black disabled:cursor-not-allowed disabled:opacity-40">
+            <button type="button" onClick={createInvoice} disabled={!agreementReady || activeStages.includes(stage) || busy === 'create-invoice'} className="w-full rounded-lg bg-[#D4AF37] px-4 py-3 text-xs font-bold uppercase tracking-wide text-black disabled:cursor-not-allowed disabled:opacity-40">
               {busy === 'create-invoice' ? 'Membuat…' : 'Buat Draf Invoice'}
             </button>
           </div>
         </div>
-        {!profile ? <p className="text-xs text-amber-100/80">Simpan total biaya proyek terlebih dahulu untuk mengaktifkan pembuatan invoice.</p> : null}
+        {!agreementReady ? <p className="text-xs text-amber-100/80">Lengkapi rincian kesepakatan, catat referensi persetujuan tertulis, lalu centang konfirmasi dan simpan sebelum membuat invoice.</p> : null}
         {activeStages.length === stages.length ? <p className="text-xs text-white/45">Semua termin sudah memiliki invoice aktif. Batalkan invoice yang salah sebelum membuat pengganti.</p> : null}
       </section>
 
