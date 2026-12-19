@@ -16,6 +16,10 @@ function clean(value?: string | null) {
   return trimmed || '';
 }
 
+function proposalDisplayTitle(value: string) {
+  return clean(value).replace(/^Draft Proposal Awal\\s*[—-]\\s*/i, '').trim() || 'Proposal Desain Interior';
+}
+
 export default function AdminProposalDraftExport({ id, draftId }: { id: string; draftId: string }) {
   const router = useRouter();
   const [inquiry, setInquiry] = useState<ProjectInquiry | null>(null);
@@ -95,7 +99,7 @@ export default function AdminProposalDraftExport({ id, draftId }: { id: string; 
       <article className="proposal-paper rounded-2xl border border-neutral-200 bg-white p-8 shadow-sm sm:p-10">
         <header className="border-b-2 border-black pb-5">
           <div className="flex items-center gap-4">
-            <div aria-label="Monogram EA" className="flex h-14 w-14 shrink-0 items-center justify-center border-2 border-black text-lg font-black tracking-[-0.12em] text-black">EA</div>
+            <svg aria-label="Logo EA Eryawan Studio" role="img" viewBox="0 0 64 64" className="h-14 w-14 shrink-0" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="14" fill="#fff"/><rect x="5" y="5" width="54" height="54" rx="12" fill="#fff" stroke="#111" strokeWidth="2"/><path d="M19 16v32M19 16h19M19 32h16M19 48h19" fill="none" stroke="#111" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/><path d="M38 48 47 16l10 32M42 36h11" fill="none" stroke="#111" strokeWidth="4.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
             <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-neutral-600">ERYAWAN AGUNG</p>
               <p className="mt-1 text-sm text-neutral-700">Interior Design &amp; Visualization</p>
@@ -103,7 +107,7 @@ export default function AdminProposalDraftExport({ id, draftId }: { id: string; 
             <p className="hidden text-right text-[10px] uppercase tracking-[0.16em] text-neutral-500 sm:block">Proposal Resmi</p>
           </div>
           <h1 className="mt-7 text-center text-2xl font-bold tracking-wide text-black sm:text-3xl">PROPOSAL DESAIN INTERIOR</h1>
-          <p className="mt-2 text-center text-sm text-neutral-600">{clean(draft.title) || 'Proposal Desain Interior'}</p>
+          <p className="mt-2 text-center text-sm text-neutral-600">{proposalDisplayTitle(draft.title)}</p>
         </header>
 
         <section className="mt-6 grid gap-3 border-b border-neutral-200 pb-5 text-sm sm:grid-cols-2">
