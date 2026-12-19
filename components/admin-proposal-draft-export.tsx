@@ -17,7 +17,7 @@ function clean(value?: string | null) {
 }
 
 function proposalDisplayTitle(value: string) {
-  return clean(value).replace(/^Draft Proposal Awal\\s*[—-]\\s*/i, '').trim() || 'Proposal Desain Interior';
+  return clean(value).replace(/^Draft Proposal Awal\s*[—-]\s*/i, '').trim() || 'Proposal Desain Interior';
 }
 
 export default function AdminProposalDraftExport({ id, draftId }: { id: string; draftId: string }) {
