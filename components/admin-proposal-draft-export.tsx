@@ -30,7 +30,7 @@ export default function AdminProposalDraftExport({ id, draftId }: { id: string; 
     const supabase = createSupabaseBrowserClient();
     const { data: { session } } = await supabase.auth.getSession();
     return fetch(url, {
-      headers: { 'Content-Type': 'application/json', Authorization: \`Bearer \${session?.access_token || ''}\` },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token || ''}` },
     });
   };
 
@@ -39,8 +39,8 @@ export default function AdminProposalDraftExport({ id, draftId }: { id: string; 
     async function load() {
       try {
         const [inquiryRes, draftRes] = await Promise.all([
-          authedFetch(\`/api/project-inquiries/\${id}\`),
-          authedFetch(\`/api/project-inquiries/\${id}/proposal-drafts/\${draftId}\`),
+          authedFetch(`/api/project-inquiries/${id}`),
+          authedFetch(`/api/project-inquiries/${id}/proposal-drafts/${draftId}`),
         ]);
         const inquiryJson = await inquiryRes.json();
         const draftJson = await draftRes.json();
@@ -73,7 +73,7 @@ export default function AdminProposalDraftExport({ id, draftId }: { id: string; 
 
   return (
     <div className="mx-auto max-w-4xl space-y-5 pb-20 font-sans text-[#171717]">
-      <style jsx global>{\`
+      <style jsx global>{`
         @page { size: A4; margin: 16mm 17mm 18mm; }
         @media print {
           html, body { background: #fff !important; color: #171717 !important; }
@@ -87,7 +87,7 @@ export default function AdminProposalDraftExport({ id, draftId }: { id: string; 
           .proposal-signoff { break-inside: avoid; page-break-inside: avoid; }
           a { color: inherit !important; text-decoration: none !important; }
         }
-      \`}</style>
+      `}</style>
 
       {!isFinal ? (
         <section className="no-print rounded-2xl border border-amber-400/40 bg-amber-400/10 p-4 text-sm text-amber-100">
@@ -143,7 +143,7 @@ export default function AdminProposalDraftExport({ id, draftId }: { id: string; 
         <div className="flex flex-wrap gap-2">
           <button disabled={!isFinal} onClick={() => window.print()} className="rounded-full border border-[#D4AF37]/50 px-4 py-2 text-sm font-semibold text-[#D4AF37] disabled:cursor-not-allowed disabled:opacity-40">Print / Simpan PDF</button>
           <button onClick={() => router.back()} className="rounded-full border border-white/20 px-4 py-2 text-sm">Kembali</button>
-          <Link href={\`/admin/inquiries/\${id}\`} className="rounded-full border border-white/20 px-4 py-2 text-sm">Detail Inquiry</Link>
+          <Link href={`/admin/inquiries/${id}`} className="rounded-full border border-white/20 px-4 py-2 text-sm">Detail Inquiry</Link>
         </div>
       </section>
     </div>
