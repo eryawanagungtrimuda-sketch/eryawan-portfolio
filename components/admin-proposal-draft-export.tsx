@@ -96,7 +96,7 @@ export default function AdminProposalDraftExport({ id, draftId }: { id: string; 
         </section>
       ) : null}
 
-      <article className="proposal-paper rounded-2xl border border-neutral-200 bg-white p-8 shadow-sm sm:p-10">
+      <article id="proposal-print-root" className="proposal-paper rounded-2xl border border-neutral-200 bg-white p-8 shadow-sm sm:p-10">
         <header className="border-b-2 border-black pb-5">
           <div className="flex items-center gap-4">
             <svg aria-label="Logo EA Eryawan Studio" role="img" viewBox="0 0 64 64" className="h-14 w-14 shrink-0" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="14" fill="#fff"/><rect x="5" y="5" width="54" height="54" rx="12" fill="#fff" stroke="#111" strokeWidth="2"/><path d="M19 16v32M19 16h19M19 32h16M19 48h19" fill="none" stroke="#111" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/><path d="M38 48 47 16l10 32M42 36h11" fill="none" stroke="#111" strokeWidth="4.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
@@ -127,11 +127,6 @@ export default function AdminProposalDraftExport({ id, draftId }: { id: string; 
           <ProposalDraftRenderer content={draft.draft_content} variant="pdf" />
         </section>
 
-        <footer className="proposal-signoff mt-9 border-t border-neutral-300 pt-5">
-          <p className="text-sm text-neutral-700">Terima kasih atas kesempatan dan kepercayaan yang diberikan. Kami menantikan kesempatan untuk berkolaborasi dalam mewujudkan ruang yang sesuai dengan kebutuhan Anda.</p>
-          <p className="mt-6 font-semibold text-black">Eryawan Agung</p>
-          <p className="text-sm text-neutral-600">Interior Design &amp; Visualization</p>
-        </footer>
       </article>
 
       <section className="no-print sticky bottom-3 rounded-2xl border border-white/15 bg-[#111110]/95 p-4 text-white shadow-xl backdrop-blur">
