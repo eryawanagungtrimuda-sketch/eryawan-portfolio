@@ -111,13 +111,14 @@ export default function AdminProposalDraftExport({ id, draftId }: { id: string; 
   const areaValue = Number.parseFloat(areaRaw.replace(/[^0-9,.]/g, '').replace(',', '.'));
   const areaLabel = areaRaw ? (/m²|m2|meter/i.test(areaRaw) ? areaRaw : `${areaRaw} m²`) : '';
   const packageLabel = firstMatch(content, /(?:rekomendasi paket|paket)\s*:?\s*(?:\*\*)?([^\n.]+)/i) || clean(inquiry.paket_id) || 'Sesuai proposal';
-  const totalRaw = firstMatch(content, /(?:estimasi biaya|total biaya|biaya total)[^\n]*?(?:Rp\s*)?([0-9][0-9.,]*)/i);
+  const currencyMatches = [...content.matchAll(/Rp\s*([0-9][0-9.,]*)/gi)];
+  const totalRaw = currencyMatches.length ? currencyMatches[currencyMatches.length - 1]?.[1] : firstMatch(content, /(?:total biaya|biaya total)\s*:?\s*([0-9][0-9.,]*)/i);
   const parsedTotal = totalRaw ? Number(totalRaw.replace(/[.,]/g, '')) : NaN;
   const totalCost = Number.isFinite(parsedTotal) && parsedTotal > 0 ? parsedTotal : (Number.isFinite(areaValue) && areaValue > 0 && /opsi 2|3d modeling/i.test(packageLabel) ? areaValue * 50000 : 0);
   const scopeItems = getScopeItems(content);
   const timeline = firstMatch(content, /(?:jadwal pengerjaan|jadwal|target waktu pengerjaan)\s*:?\s*([^\n]+)/i) || 'Mengikuti kesepakatan bersama setelah pembayaran termin pertama.';
   const bodyWithoutHeading = content.replace(/^\s*(?:#\s*)?PROPOSAL DESAIN INTERIOR\s*\n?/i, '');
-  const clientDisplay = preparedFor || 'Klien';
+  const clientDisplay = /^(test|uji|dummy|simulasi)\b/i.test(preparedFor) ? 'Calon Klien' : (preparedFor || 'Calon Klien');
   const projectForRenderer = bodyWithoutHeading;
 
   return (
@@ -171,7 +172,7 @@ export default function AdminProposalDraftExport({ id, draftId }: { id: string; 
             <p className="mt-3 text-[10px] text-neutral-500">Disusun untuk: {clientDisplay}{clientLocation ? ` · ${clientLocation}` : ''}</p>
           </div>
           <div className="border-t border-neutral-300 pt-4 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
-            <div className="mb-3 flex items-center gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-100 text-lg">✓</span><div><h2 className="text-sm font-extrabold">RUANG LINGKUP PEKERJAAN</h2><p className="text-[10px] italic text-neutral-600">Hasil yang disepakati sesuai paket desain</p></div></div>
+            <div className="mb-3 flex items-center gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-100 text-lg">✓</span><div><h2 className="text-sm font-extrabold">RUANG LINGKUP PEKERJAAN DAN HASIL YANG DISEPAKATI</h2><p className="text-[10px] italic text-neutral-600">Hasil yang disepakati sesuai paket desain</p></div></div>
             <ul className="space-y-1.5 text-[11px] leading-snug">{scopeItems.map((item, index) => <li key={index} className="flex gap-2"><span className="mt-0.5 flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-neutral-900 text-[8px] text-white">✓</span><span>{item}</span></li>)}</ul>
           </div>
         </section>
