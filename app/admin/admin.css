@@ -54,7 +54,7 @@
     display: contents !important;
   }
 
-  body *:not(:has(#invoice-print-root)):not(:has(#receipt-print-root)):not(:has(#handover-print-root)):not(#invoice-print-root):not(#invoice-print-root *):not(#receipt-print-root):not(#receipt-print-root *):not(#handover-print-root):not(#handover-print-root *):not(#proposal-print-root):not(#proposal-print-root *) {
+  body *:not(:has(#invoice-print-root)):not(:has(#receipt-print-root)):not(:has(#handover-print-root)):not(:has(#proposal-print-root)):not(#invoice-print-root):not(#invoice-print-root *):not(#receipt-print-root):not(#receipt-print-root *):not(#handover-print-root):not(#handover-print-root *):not(#proposal-print-root):not(#proposal-print-root *) {
     display: none !important;
   }
 
