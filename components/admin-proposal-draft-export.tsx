@@ -131,6 +131,8 @@ export default function AdminProposalDraftExport({ id, draftId }: { id: string; 
           body * { visibility: hidden !important; }
           #proposal-print-root, #proposal-print-root * { visibility: visible !important; }
           #proposal-print-root { position: absolute !important; inset: 0 auto auto 0 !important; width: 210mm !important; max-width: none !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+          /* Override the admin-wide print rule that resets #proposal-print-root padding to zero. */
+          #proposal-print-root.proposal-sheet { box-sizing: border-box !important; width: 210mm !important; min-height: 297mm !important; padding: 10mm 12mm 9mm !important; }
           .no-print { display: none !important; }
           .proposal-sheet { width: 210mm !important; min-height: 297mm !important; padding: 10mm 12mm 9mm !important; }
           .proposal-hero-image { height: 67mm !important; }
