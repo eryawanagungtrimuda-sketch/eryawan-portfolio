@@ -907,7 +907,7 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
           <div className="invoice-paper receipt-paper">
             <div className="invoice-paper-header">
               <div>
-                <svg aria-label="Logo EA Eryawan Agung" role="img" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" className="invoice-paper-logo"><rect width="64" height="64" rx="12" fill="#fff"/><rect x="5" y="5" width="54" height="54" rx="12" fill="#fff" stroke="#111" strokeWidth="2.5"/><path d="M19 16v32M19 16h19M19 32h16M19 48h19" fill="none" stroke="#111" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/><path d="M38 48 47 16l10 32M42 36h11" fill="none" stroke="#111" strokeWidth="4.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                <img src="/ea-monogram.svg" alt="Logo EA Eryawan Agung" className="invoice-paper-logo" />
                 <p className="invoice-paper-kicker">KUITANSI PEMBAYARAN</p>
                 <h1>{printReceipt.invoice.billing_name_snapshot || settings?.billing_name || 'Eryawan Agung'}</h1>
                 {printReceipt.invoice.billing_contact_snapshot || settings?.billing_contact ? <p>{printReceipt.invoice.billing_contact_snapshot || settings?.billing_contact}</p> : null}
@@ -951,7 +951,7 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
           <div className="invoice-paper">
             <div className="invoice-paper-header">
               <div>
-                <svg aria-label="Logo EA Eryawan Agung" role="img" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" className="invoice-paper-logo"><rect width="64" height="64" rx="12" fill="#fff"/><rect x="5" y="5" width="54" height="54" rx="12" fill="#fff" stroke="#111" strokeWidth="2.5"/><path d="M19 16v32M19 16h19M19 32h16M19 48h19" fill="none" stroke="#111" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/><path d="M38 48 47 16l10 32M42 36h11" fill="none" stroke="#111" strokeWidth="4.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                <img src="/ea-monogram.svg" alt="Logo EA Eryawan Agung" className="invoice-paper-logo" />
                 <p className="invoice-paper-kicker">INVOICE</p>
                 <h1>{printInvoice.billing_name_snapshot || settings?.billing_name || 'Eryawan Agung'}</h1>
                 {printInvoice.billing_contact_snapshot || settings?.billing_contact ? <p>{printInvoice.billing_contact_snapshot || settings?.billing_contact}</p> : null}
