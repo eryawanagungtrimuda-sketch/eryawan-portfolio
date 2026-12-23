@@ -102,6 +102,16 @@
     gap: 24px;
   }
 
+  .invoice-paper-logo {
+    float: left;
+    display: block;
+    width: 72px;
+    height: 38px;
+    object-fit: contain;
+    object-position: left center;
+    margin: 0 12px 8px 0;
+  }
+
   .invoice-paper-kicker {
     margin: 0 0 8px;
     font-size: 10pt;

@@ -907,6 +907,7 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
           <div className="invoice-paper receipt-paper">
             <div className="invoice-paper-header">
               <div>
+                <img src="/ea-monogram.svg" alt="Logo EA Eryawan Agung" className="invoice-paper-logo" />
                 <p className="invoice-paper-kicker">KUITANSI PEMBAYARAN</p>
                 <h1>{printReceipt.invoice.billing_name_snapshot || settings?.billing_name || 'Eryawan Agung'}</h1>
                 {printReceipt.invoice.billing_contact_snapshot || settings?.billing_contact ? <p>{printReceipt.invoice.billing_contact_snapshot || settings?.billing_contact}</p> : null}
@@ -950,6 +951,7 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
           <div className="invoice-paper">
             <div className="invoice-paper-header">
               <div>
+                <img src="/ea-monogram.svg" alt="Logo EA Eryawan Agung" className="invoice-paper-logo" />
                 <p className="invoice-paper-kicker">INVOICE</p>
                 <h1>{printInvoice.billing_name_snapshot || settings?.billing_name || 'Eryawan Agung'}</h1>
                 {printInvoice.billing_contact_snapshot || settings?.billing_contact ? <p>{printInvoice.billing_contact_snapshot || settings?.billing_contact}</p> : null}
