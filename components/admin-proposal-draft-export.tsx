@@ -145,9 +145,8 @@ export default function AdminProposalDraftExport({ id, draftId }: { id: string; 
 
       <article id="proposal-print-root" className="proposal-sheet mx-auto w-full max-w-[210mm] overflow-hidden border border-neutral-200 bg-white px-7 py-7 shadow-sm sm:px-10">
         <header className="flex items-start gap-4 border-b border-neutral-300 pb-4">
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            <svg aria-label="Logo EA Eryawan Studio" role="img" viewBox="0 0 64 64" className="h-12 w-12 shrink-0" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="12" fill="#fff"/><rect x="5" y="5" width="54" height="54" rx="12" fill="#fff" stroke="#111" strokeWidth="2.5"/><path d="M19 16v32M19 16h19M19 32h16M19 48h19" fill="none" stroke="#111" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/><path d="M38 48 47 16l10 32M42 36h11" fill="none" stroke="#111" strokeWidth="4.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
-            <div><p className="text-[11px] font-semibold uppercase tracking-[0.2em]">ERYAWAN AGUNG</p><p className="mt-1 text-xs text-neutral-600">Interior Design &amp; Visualization</p></div>
+          <div className="flex min-w-0 flex-1 items-center">
+            <img src="/ea-logo.svg" alt="ERYAWAN AGUNG — Interior Design &amp; Visualization" className="h-auto w-[220px] max-w-full object-contain object-left" />
           </div>
           <div className="shrink-0 border-l-2 border-neutral-800 pl-4 text-right text-[11px] leading-5"><p><span className="text-neutral-500">Proposal</span> <strong>EA-{new Date(draft.created_at).getFullYear()}-{String(draft.version).padStart(2, '0')}</strong></p><p><span className="text-neutral-500">Tanggal</span> {proposalDate}</p></div>
         </header>
