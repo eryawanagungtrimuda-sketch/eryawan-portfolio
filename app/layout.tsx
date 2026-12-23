@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: '/ea-monogram.svg', type: 'image/svg+xml' },
+      { url: '/ea-favicon.svg', type: 'image/svg+xml' },
     ],
   },
   alternates: {
