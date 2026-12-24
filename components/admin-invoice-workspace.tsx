@@ -181,7 +181,7 @@ function proposalSection(content: string, headingPattern: RegExp) {
 
 function parseFinalProposal(content: string) {
   const cleanContent = content.replace(/\r/g, '');
-  const areaMatch = cleanContent.match(/luas(?:\s+desain)?(?:\s+final)?\s*[:—-]?\s*([0-9]+(?:[.,][0-9]+)?)\s*(?:m²|m2|meter persegi)/i);
+  const areaMatch = cleanContent.match(/luas(?:\s+(?:desain|proyek))?(?:\s+final)?\s*[:—-]?\s*([0-9]+(?:[.,][0-9]+)?)\s*(?:m²|m2|meter persegi)/i) || cleanContent.match(/(?:^|[\n:]\s*)([0-9]+(?:[.,][0-9]+)?)\s*m²\s*[×x]/i);
   const packageMatch = cleanContent.match(/(?:rekomendasi paket|paket desain(?: yang disepakati)?|paket)\s*:?\s*(?:\*\*)?([^\n]+)/i);
   const scopeText = proposalSection(cleanContent, /^(?:#+\s*)?(?:ruang lingkup pekerjaan(?: dan hasil yang disepakati)?|lingkup pekerjaan(?: dan hasil)?)(?:\s*:)?$/i);
   const scheduleMatch = cleanContent.match(/(?:jadwal pengerjaan|jadwal|target waktu pengerjaan)\s*:?\s*([^\n]+)/i);
