@@ -171,9 +171,10 @@ function proposalSection(content: string, headingPattern: RegExp) {
   if (start < 0) return '';
   const sectionLines: string[] = [];
   for (const line of lines.slice(start + 1)) {
+    const raw = line.trim();
     const cleaned = cleanProposalText(line);
-    if (/^#{1,3}\s/.test(line.trim()) || /^\*\*[^*]+\*\*:?$/.test(line.trim())) break;
-    if (/^(kebutuhan proyek|rekomendasi paket|ruang lingkup pekerjaan|lingkup pekerjaan|estimasi biaya|jadwal pengerjaan|langkah berikutnya)\s*:?$/i.test(cleaned)) break;
+    if (/^#{1,3}\s/.test(raw) || /^\*\*[^*]+\*\*:?$/.test(raw)) break;
+    if (/^(kebutuhan proyek|rekomendasi paket|ruang lingkup pekerjaan|lingkup pekerjaan|estimasi biaya|jadwal pengerjaan|jadwal|langkah berikutnya)\b\s*:?\s*/i.test(cleaned)) break;
     sectionLines.push(cleaned);
   }
   return sectionLines.join('\n').trim();
@@ -181,13 +182,23 @@ function proposalSection(content: string, headingPattern: RegExp) {
 
 function parseFinalProposal(content: string) {
   const cleanContent = content.replace(/\r/g, '');
-  const areaMatch = cleanContent.match(/luas(?:\s+(?:desain|proyek))?(?:\s+final)?\s*[:—-]?\s*([0-9]+(?:[.,][0-9]+)?)\s*(?:m²|m2|meter persegi)/i) || cleanContent.match(/(?:^|[\n:]\s*)([0-9]+(?:[.,][0-9]+)?)\s*m²\s*[×x]/i);
-  const packageMatch = cleanContent.match(/(?:rekomendasi paket|paket desain(?: yang disepakati)?|paket)\s*:?\s*(?:\*\*)?([^\n]+)/i);
+  const areaMatch =
+    cleanContent.match(/luas(?:\s+(?:desain|proyek))?(?:\s+final)?\s*(?:(?:adalah|sekitar|antara)\s*)?[:—-]?\s*([0-9]+(?:[.,][0-9]+)?)\s*(?:m²|m2|meter persegi)/i) ||
+    cleanContent.match(/(?:^|[\n:]\s*)([0-9]+(?:[.,][0-9]+)?)\s*m²\s*[×x]/i);
+  const packageLine = cleanContent.match(/(?:rekomendasi paket|paket desain(?: yang disepakati)?|paket)\s*:?\s*(?:\*\*)?([^\n]+)/i)?.[1] || '';
+  const packageLabel = packageLine.split(/\s*,\s*(?=(?:cocok|sesuai|dengan|karena|untuk kebutuhan|rekomendasi))/i)[0].replace(/[.;]+$/, '').trim();
   const scopeText = proposalSection(cleanContent, /^(?:#+\s*)?(?:ruang lingkup pekerjaan(?: dan hasil yang disepakati)?|lingkup pekerjaan(?: dan hasil)?)(?:\s*:)?$/i);
-  const scheduleMatch = cleanContent.match(/(?:jadwal pengerjaan|jadwal|target waktu pengerjaan)\s*:?\s*([^\n]+)/i);
+  const scheduleMatch = cleanContent.match(/(?:jadwal pengerjaan|target waktu pengerjaan|jadwal)\s*:\s*([^\n]+)/i);
+  const scheduleLine = scheduleMatch?.[1] || '';
+  const schedule = scheduleLine
+    .replace(/\s*target waktu pengerjaan\s*(?:adalah|:)?\s*/i, ' · Target waktu: ')
+    .replace(/[.;]+$/, '')
+    .trim();
   const costSection = proposalSection(cleanContent, /^(?:#+\s*)?estimasi biaya\s*:?\s*$/i);
   const costSource = costSection || cleanContent;
-  const labeledTotal = costSource.match(/(?:total biaya(?: proyek)?|estimasi total(?: biaya)?|biaya total)\s*[:—-]?\s*(?:sekitar\s*)?Rp\s*([0-9][0-9.]*(?:,[0-9]+)?)(?!\s*(?:[-–]|s\.d\.?))/i);
+  const labeledTotal =
+    costSource.match(/(?:estimasi\s+biaya\s+total|total\s+estimasi\s+biaya|estimasi\s+total(?:\s+biaya)?|total\s+biaya(?:\s+proyek)?|biaya\s+total)\s*(?:(?:adalah|sebesar|:|=)\s*)?Rp\s*([0-9][0-9.]*(?:,[0-9]+)?)(?!\s*(?:[-–]|s\.d\.?))/i) ||
+    cleanContent.match(/(?:estimasi\s+biaya\s+total|total\s+estimasi\s+biaya|estimasi\s+total(?:\s+biaya)?|total\s+biaya(?:\s+proyek)?|biaya\s+total)\s*(?:(?:adalah|sebesar|:|=)\s*)?Rp\s*([0-9][0-9.]*(?:,[0-9]+)?)(?!\s*(?:[-–]|s\.d\.?))/i);
   const equationTotal = !labeledTotal ? costSource.match(/=\s*Rp\s*([0-9][0-9.]*(?:,[0-9]+)?)(?!\s*(?:[-–]|s\.d\.?))/i) : null;
   const rawTotal = labeledTotal?.[1] || equationTotal?.[1] || '';
   let totalFee = '';
@@ -195,13 +206,20 @@ function parseFinalProposal(content: string) {
     const parsed = Number(rawTotal.replace(/[.,]/g, ''));
     if (Number.isSafeInteger(parsed) && parsed >= 100) totalFee = String(parsed);
   }
-  const scopeLines = scopeText.split(/\n/).map((line) => cleanProposalText(line)).filter(Boolean);
-  const scope = scopeLines.map((line) => /^\d+\.\s/.test(line) ? line.replace(/^\d+\.\s*/, '• ') : line).join('\n').slice(0, 4000);
+  const scopeLines = scopeText
+    .split(/\n/)
+    .map((line) => cleanProposalText(line))
+    .filter(Boolean)
+    .filter((line) => !/^(estimasi biaya|jadwal pengerjaan|target waktu pengerjaan|langkah berikutnya)\s*:/i.test(line));
+  const scope = scopeLines
+    .map((line) => /^\d+\.\s/.test(line) ? line.replace(/^\d+\.\s*/, '• ') : line)
+    .join('\n')
+    .slice(0, 4000);
   return {
     area: areaMatch?.[1]?.replace(',', '.') || '',
-    package: packageMatch?.[1]?.replace(/[.;]+$/, '').trim() || '',
+    package: packageLabel,
     scope,
-    schedule: scheduleMatch?.[1]?.replace(/[.;]+$/, '').trim() || '',
+    schedule,
     totalFee,
   };
 }
