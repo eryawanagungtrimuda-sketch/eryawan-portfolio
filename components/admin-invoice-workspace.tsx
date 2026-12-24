@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, type ChangeEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createSupabaseBrowserClient } from '@/lib/supabase';
 
 type Stage = 'dp' | 'progress' | 'final';
@@ -302,83 +302,6 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
     return null;
   }, [invoices, printReceiptPaymentId]);
 
-  const saveSettings = async () => {
-    if (!settings) return;
-    setBusy('settings');
-    setError('');
-    setNotice('');
-    try {
-      const response = await authedFetch('/api/admin/invoice-settings', {
-        method: 'PATCH',
-        body: JSON.stringify({
-          billingName: settings.billing_name || '',
-          billingContact: settings.billing_contact || '',
-          billingAddress: settings.billing_address || '',
-        }),
-      });
-      const json = await response.json();
-      if (!response.ok) {
-        setError(json.error || 'Gagal menyimpan pengaturan invoice.');
-      } else {
-        setSettings(json.data as InvoiceSettings);
-        setNotice('Pengaturan penagih tersimpan.');
-      }
-    } catch {
-      setError('Pengaturan belum berhasil disimpan.');
-    } finally {
-      setBusy('');
-    }
-  };
-
-  const uploadQris = async (event: ChangeEvent<HTMLInputElement>) => {
-    const input = event.currentTarget;
-    const file = input.files?.[0];
-    input.value = '';
-    if (!file) return;
-
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
-      setError('QRIS harus berupa gambar PNG, JPG, atau WebP.');
-      return;
-    }
-    if (file.size > 2 * 1024 * 1024) {
-      setError('Ukuran gambar QRIS maksimal 2 MB.');
-      return;
-    }
-
-    setBusy('qris');
-    setError('');
-    setNotice('');
-    try {
-      const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
-      const path = 'qris/qris-' + Date.now() + '.' + extension;
-      const supabase = createSupabaseBrowserClient();
-      const { error: uploadError } = await supabase.storage
-        .from('invoice-assets')
-        .upload(path, file, { contentType: file.type, cacheControl: '3600', upsert: false });
-
-      if (uploadError) {
-        setError('Gambar QRIS belum berhasil diunggah. Periksa koneksi dan izin admin.');
-        return;
-      }
-
-      const response = await authedFetch('/api/admin/invoice-settings', {
-        method: 'PATCH',
-        body: JSON.stringify({ qrisImagePath: path }),
-      });
-      const json = await response.json();
-      if (!response.ok) {
-        setError(json.error || 'Gambar terunggah, tetapi pengaturan QRIS belum tersimpan.');
-      } else {
-        setSettings(json.data as InvoiceSettings);
-        setNotice('Gambar QRIS tersimpan. Invoice baru dapat memakai gambar ini setelah disetujui.');
-      }
-    } catch {
-      setError('Gambar QRIS belum berhasil diunggah.');
-    } finally {
-      setBusy('');
-    }
-  };
-
   const saveProfile = async () => {
     const total = Number(totalFeeInput);
     if (!Number.isSafeInteger(total) || total < 100) {
@@ -565,8 +488,6 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
     return <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 text-sm text-white/60">Memuat workspace invoice dan pembayaran…</section>;
   }
 
-  const settingsQrisUrl = getQrisUrl(settings?.qris_image_path);
-
   return (
     <section className="space-y-6 rounded-2xl border border-[#D4AF37]/25 bg-white/[0.015] p-4 md:p-6">
       <header className="border-b border-white/10 pb-5">
@@ -579,65 +500,6 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
 
       {error ? <p role="alert" className="rounded-xl border border-red-400/25 bg-red-500/10 p-3 text-sm text-red-200">{error}</p> : null}
       {notice ? <p role="status" className="rounded-xl border border-emerald-400/20 bg-emerald-500/10 p-3 text-sm text-emerald-100">{notice}</p> : null}
-
-      <section className="space-y-4 rounded-xl border border-white/10 bg-black/20 p-4">
-        <div>
-          <h3 className="text-base font-semibold text-white">Identitas penagih & QRIS Shopee</h3>
-          <p className="mt-1 text-xs leading-5 text-white/50">Informasi ini disimpan sebagai pengaturan bersama. QRIS dapat diunggah belakangan, tetapi invoice belum dapat disetujui sebelum QRIS tersedia.</p>
-        </div>
-        <div className="grid gap-4 md:grid-cols-2">
-          <div>
-            <label htmlFor="invoice-billing-name">Nama penagih / usaha</label>
-            <input
-              id="invoice-billing-name"
-              value={settings?.billing_name || ''}
-              onChange={(event) => setSettings((current) => current ? { ...current, billing_name: event.target.value } : current)}
-              placeholder="Nama yang dicantumkan pada invoice"
-            />
-          </div>
-          <div>
-            <label htmlFor="invoice-billing-contact">Kontak penagih</label>
-            <input
-              id="invoice-billing-contact"
-              value={settings?.billing_contact || ''}
-              onChange={(event) => setSettings((current) => current ? { ...current, billing_contact: event.target.value } : current)}
-              placeholder="Email atau nomor WhatsApp"
-            />
-          </div>
-          <div className="md:col-span-2">
-            <label htmlFor="invoice-billing-address">Alamat / informasi tambahan (opsional)</label>
-            <textarea
-              id="invoice-billing-address"
-              rows={2}
-              value={settings?.billing_address || ''}
-              onChange={(event) => setSettings((current) => current ? { ...current, billing_address: event.target.value } : current)}
-              placeholder="Alamat usaha atau informasi penagih jika diperlukan"
-            />
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <button type="button" onClick={saveSettings} disabled={busy === 'settings' || !settings} className="rounded-lg bg-[#D4AF37] px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-black disabled:opacity-50">
-            {busy === 'settings' ? 'Menyimpan…' : 'Simpan Identitas'}
-          </button>
-          <div className="min-w-[240px] flex-1">
-            <label htmlFor="invoice-qris-upload">Gambar QRIS Shopee (PNG/JPG/WebP, maks. 2 MB)</label>
-            <input id="invoice-qris-upload" type="file" accept="image/png,image/jpeg,image/webp" onChange={uploadQris} disabled={busy === 'qris'} />
-          </div>
-        </div>
-        {settingsQrisUrl ? (
-          <div className="flex flex-wrap items-center gap-4 rounded-lg border border-white/10 p-3">
-            <img src={settingsQrisUrl} alt="QRIS Shopee yang tersimpan" className="h-28 w-28 rounded-md bg-white object-contain p-2" />
-            <div className="text-sm text-white/70">
-              <p className="font-semibold text-white">QRIS tersimpan</p>
-              <p className="mt-1 text-xs text-white/50">Gambar ini akan digunakan pada invoice yang disetujui berikutnya. Invoice lama tetap memakai salinan pengaturan saat disetujui.</p>
-              {busy === 'qris' ? <p className="mt-2 text-xs text-[#D4AF37]">Mengunggah QRIS…</p> : null}
-            </div>
-          </div>
-        ) : (
-          <p className="rounded-lg border border-amber-300/20 bg-amber-300/5 p-3 text-xs leading-5 text-amber-100/80">QRIS belum diunggah. Anda tetap bisa menyusun draf invoice, tetapi persetujuan invoice akan terkunci sampai QRIS resmi tersedia.</p>
-        )}
-        <p className="text-xs leading-5 text-white/45">Catatan pajak pada invoice saat ini: “Pajak tidak ditambahkan pada invoice ini.” Ini bukan pernyataan bahwa usaha otomatis bebas dari kewajiban pajak.</p>
-      </section>
 
       <section className="space-y-4 rounded-xl border border-white/10 bg-black/20 p-4">
         <div>
