@@ -36,6 +36,9 @@ export default function AdminDashboardPage() {
                 <Link href="/admin/inquiries" className="rounded-2xl border border-white/10 px-4 py-2 font-mono text-[10px] font-black uppercase tracking-[0.16em] text-white/52 transition duration-300 hover:border-[#D4AF37]/35 hover:text-[#D4AF37]">
                   Inquiry Project
                 </Link>
+                <Link href="/admin/invoice-settings" className="rounded-2xl border border-[#D4AF37]/25 px-4 py-2 font-mono text-[10px] font-black uppercase tracking-[0.16em] text-[#D4AF37] transition duration-300 hover:border-[#D4AF37]/55">
+                  Pengaturan Invoice
+                </Link>
               </div>
             </div>
             <AdminLogoutButton />
