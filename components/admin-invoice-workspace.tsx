@@ -161,6 +161,51 @@ function reminderStatusTitle(status: ReminderStatus) {
   return labels[status];
 }
 
+function cleanProposalText(value: string) {
+  return value.replace(/\*\*/g, '').replace(/^#+\s*/, '').replace(/^[-*•]\s*/, '').trim();
+}
+
+function proposalSection(content: string, headingPattern: RegExp) {
+  const lines = content.split(/\r?\n/);
+  const start = lines.findIndex((line) => headingPattern.test(cleanProposalText(line)));
+  if (start < 0) return '';
+  const sectionLines: string[] = [];
+  for (const line of lines.slice(start + 1)) {
+    const cleaned = cleanProposalText(line);
+    if (/^#{1,3}\s/.test(line.trim()) || /^\*\*[^*]+\*\*:?$/.test(line.trim())) break;
+    if (/^(kebutuhan proyek|rekomendasi paket|ruang lingkup pekerjaan|lingkup pekerjaan|estimasi biaya|jadwal pengerjaan|langkah berikutnya)\s*:?$/i.test(cleaned)) break;
+    sectionLines.push(cleaned);
+  }
+  return sectionLines.join('\n').trim();
+}
+
+function parseFinalProposal(content: string) {
+  const cleanContent = content.replace(/\r/g, '');
+  const areaMatch = cleanContent.match(/luas(?:\s+desain)?(?:\s+final)?\s*[:—-]?\s*([0-9]+(?:[.,][0-9]+)?)\s*(?:m²|m2|meter persegi)/i);
+  const packageMatch = cleanContent.match(/(?:rekomendasi paket|paket desain(?: yang disepakati)?|paket)\s*:?\s*(?:\*\*)?([^\n]+)/i);
+  const scopeText = proposalSection(cleanContent, /^(?:#+\s*)?(?:ruang lingkup pekerjaan(?: dan hasil yang disepakati)?|lingkup pekerjaan(?: dan hasil)?)(?:\s*:)?$/i);
+  const scheduleMatch = cleanContent.match(/(?:jadwal pengerjaan|jadwal|target waktu pengerjaan)\s*:?\s*([^\n]+)/i);
+  const costSection = proposalSection(cleanContent, /^(?:#+\s*)?estimasi biaya\s*:?\s*$/i);
+  const costSource = costSection || cleanContent;
+  const labeledTotal = costSource.match(/(?:total biaya(?: proyek)?|estimasi total(?: biaya)?|biaya total)\s*[:—-]?\s*(?:sekitar\s*)?Rp\s*([0-9][0-9.]*(?:,[0-9]+)?)(?!\s*(?:[-–]|s\.d\.?))/i);
+  const equationTotal = !labeledTotal ? costSource.match(/=\s*Rp\s*([0-9][0-9.]*(?:,[0-9]+)?)(?!\s*(?:[-–]|s\.d\.?))/i) : null;
+  const rawTotal = labeledTotal?.[1] || equationTotal?.[1] || '';
+  let totalFee = '';
+  if (rawTotal) {
+    const parsed = Number(rawTotal.replace(/[.,]/g, ''));
+    if (Number.isSafeInteger(parsed) && parsed >= 100) totalFee = String(parsed);
+  }
+  const scopeLines = scopeText.split(/\n/).map((line) => cleanProposalText(line)).filter(Boolean);
+  const scope = scopeLines.map((line) => /^\d+\.\s/.test(line) ? line.replace(/^\d+\.\s*/, '• ') : line).join('\n').slice(0, 4000);
+  return {
+    area: areaMatch?.[1]?.replace(',', '.') || '',
+    package: packageMatch?.[1]?.replace(/[.;]+$/, '').trim() || '',
+    scope,
+    schedule: scheduleMatch?.[1]?.replace(/[.;]+$/, '').trim() || '',
+    totalFee,
+  };
+}
+
 function cleanWhatsappNumber(value: string) {
   const digits = value.replace(/\D/g, '');
   if (!digits) return '';
@@ -301,6 +346,51 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
     }
     return null;
   }, [invoices, printReceiptPaymentId]);
+
+  const importFinalProposal = async () => {
+    setBusy('import-proposal');
+    setError('');
+    setNotice('');
+    try {
+      const response = await authedFetch('/api/project-inquiries/' + inquiryId + '/proposal-drafts');
+      const json = await response.json();
+      if (!response.ok) {
+        setError(json.error || 'Proposal Final belum berhasil dimuat.');
+        return;
+      }
+      const drafts = Array.isArray(json.data) ? json.data as Array<{ status: string; version: number; draft_content: string; title?: string }> : [];
+      const finalDraft = drafts.filter((item) => item.status === 'final').sort((a, b) => b.version - a.version)[0];
+      if (!finalDraft) {
+        setError('Belum ada Proposal Final untuk inquiry ini. Tetapkan salah satu versi proposal menjadi Final terlebih dahulu.');
+        return;
+      }
+
+      const parsed = parseFinalProposal(finalDraft.draft_content || '');
+      if (!parsed.area && !parsed.package && !parsed.scope && !parsed.schedule && !parsed.totalFee) {
+        setError('Data Proposal Final belum dapat dibaca otomatis. Periksa struktur isi proposal atau isi kesepakatan secara manual.');
+        return;
+      }
+      if (parsed.area) setAgreedAreaInput(parsed.area);
+      if (parsed.package) setAgreedPackageInput(parsed.package);
+      if (parsed.scope) setAgreedScopeInput(parsed.scope);
+      if (parsed.schedule) setAgreedScheduleInput(parsed.schedule);
+      if (parsed.totalFee) setTotalFeeInput(parsed.totalFee);
+      setAgreementConfirmed(false);
+
+      const missing: string[] = [];
+      if (!parsed.area) missing.push('luas desain');
+      if (!parsed.package) missing.push('paket');
+      if (!parsed.scope) missing.push('lingkup pekerjaan');
+      if (!parsed.schedule) missing.push('jadwal');
+      if (!parsed.totalFee) missing.push('total biaya');
+      setNotice('Data diambil dari Proposal Final versi ' + finalDraft.version +
+        (missing.length ? '. Mohon lengkapi/periksa manual: ' + missing.join(', ') + '.' : '. Periksa semua isian sebelum menyimpan kesepakatan.'));
+    } catch {
+      setError('Gagal mengambil Proposal Final. Silakan coba lagi.');
+    } finally {
+      setBusy('');
+    }
+  };
 
   const saveProfile = async () => {
     const total = Number(totalFeeInput);
@@ -505,6 +595,15 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
         <div>
           <h3 className="text-base font-semibold text-white">Konfirmasi kesepakatan proyek</h3>
           <p className="mt-1 text-xs leading-5 text-white/50">Lengkapi rincian final yang disetujui klien sebelum membuat invoice. Catat referensi persetujuan tertulis, misalnya tanggal atau konteks percakapan WhatsApp. Ini adalah catatan admin, bukan pengiriman pesan otomatis.</p>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#D4AF37]/25 bg-[#D4AF37]/5 p-3">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-white">Isi otomatis dari Proposal Final</p>
+            <p className="mt-1 text-xs leading-5 text-white/55">Mengambil data dari versi berstatus Final. Data hanya mengisi formulir dan tidak langsung disimpan.</p>
+          </div>
+          <button type="button" onClick={importFinalProposal} disabled={busy === 'import-proposal'} className="rounded-lg bg-[#D4AF37] px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-black disabled:opacity-50">
+            {busy === 'import-proposal' ? 'Mengambil data…' : 'Ambil Data dari Proposal Final'}
+          </button>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           <div>
