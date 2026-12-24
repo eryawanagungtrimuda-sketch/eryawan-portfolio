@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, type ChangeEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createSupabaseBrowserClient } from '@/lib/supabase';
 
 type Stage = 'dp' | 'progress' | 'final';
@@ -161,6 +161,69 @@ function reminderStatusTitle(status: ReminderStatus) {
   return labels[status];
 }
 
+function cleanProposalText(value: string) {
+  return value.replace(/\*\*/g, '').replace(/^#+\s*/, '').replace(/^[-*•]\s*/, '').trim();
+}
+
+function proposalSection(content: string, headingPattern: RegExp) {
+  const lines = content.split(/\r?\n/);
+  const start = lines.findIndex((line) => headingPattern.test(cleanProposalText(line)));
+  if (start < 0) return '';
+  const sectionLines: string[] = [];
+  for (const line of lines.slice(start + 1)) {
+    const raw = line.trim();
+    const cleaned = cleanProposalText(line);
+    if (/^#{1,3}\s/.test(raw) || /^\*\*[^*]+\*\*:?$/.test(raw)) break;
+    if (/^(kebutuhan proyek|rekomendasi paket|ruang lingkup pekerjaan|lingkup pekerjaan|estimasi biaya|jadwal pengerjaan|jadwal|langkah berikutnya)\b\s*:?\s*/i.test(cleaned)) break;
+    sectionLines.push(cleaned);
+  }
+  return sectionLines.join('\n').trim();
+}
+
+function parseFinalProposal(content: string) {
+  const cleanContent = content.replace(/\r/g, '');
+  const areaMatch =
+    cleanContent.match(/luas(?:\s+(?:desain|proyek))?(?:\s+final)?\s*(?:(?:adalah|sekitar|antara)\s*)?[:—-]?\s*([0-9]+(?:[.,][0-9]+)?)\s*(?:m²|m2|meter persegi)/i) ||
+    cleanContent.match(/(?:^|[\n:]\s*)([0-9]+(?:[.,][0-9]+)?)\s*m²\s*[×x]/i);
+  const packageLine = cleanContent.match(/(?:rekomendasi paket|paket desain(?: yang disepakati)?|paket)\s*:?\s*(?:\*\*)?([^\n]+)/i)?.[1] || '';
+  const packageLabel = packageLine.split(/\s*,\s*(?=(?:cocok|sesuai|dengan|karena|untuk kebutuhan|rekomendasi))/i)[0].replace(/[.;]+$/, '').trim();
+  const scopeText = proposalSection(cleanContent, /^(?:#+\s*)?(?:ruang lingkup pekerjaan(?: dan hasil yang disepakati)?|lingkup pekerjaan(?: dan hasil)?)(?:\s*:)?$/i);
+  const scheduleMatch = cleanContent.match(/(?:jadwal pengerjaan|target waktu pengerjaan|jadwal)\s*:\s*([^\n]+)/i);
+  const scheduleLine = scheduleMatch?.[1] || '';
+  const schedule = scheduleLine
+    .replace(/\s*target waktu pengerjaan\s*(?:adalah|:)?\s*/i, ' · Target waktu: ')
+    .replace(/[.;]+$/, '')
+    .trim();
+  const costSection = proposalSection(cleanContent, /^(?:#+\s*)?estimasi biaya\s*:?\s*$/i);
+  const costSource = costSection || cleanContent;
+  const labeledTotal =
+    costSource.match(/(?:estimasi\s+biaya\s+total|total\s+estimasi\s+biaya|estimasi\s+total(?:\s+biaya)?|total\s+biaya(?:\s+proyek)?|biaya\s+total)\s*(?:(?:adalah|sebesar|:|=)\s*)?Rp\s*([0-9][0-9.]*(?:,[0-9]+)?)(?!\s*(?:[-–]|s\.d\.?))/i) ||
+    cleanContent.match(/(?:estimasi\s+biaya\s+total|total\s+estimasi\s+biaya|estimasi\s+total(?:\s+biaya)?|total\s+biaya(?:\s+proyek)?|biaya\s+total)\s*(?:(?:adalah|sebesar|:|=)\s*)?Rp\s*([0-9][0-9.]*(?:,[0-9]+)?)(?!\s*(?:[-–]|s\.d\.?))/i);
+  const equationTotal = !labeledTotal ? costSource.match(/=\s*Rp\s*([0-9][0-9.]*(?:,[0-9]+)?)(?!\s*(?:[-–]|s\.d\.?))/i) : null;
+  const rawTotal = labeledTotal?.[1] || equationTotal?.[1] || '';
+  let totalFee = '';
+  if (rawTotal) {
+    const parsed = Number(rawTotal.replace(/[.,]/g, ''));
+    if (Number.isSafeInteger(parsed) && parsed >= 100) totalFee = String(parsed);
+  }
+  const scopeLines = scopeText
+    .split(/\n/)
+    .map((line) => cleanProposalText(line))
+    .filter(Boolean)
+    .filter((line) => !/^(estimasi biaya|jadwal pengerjaan|target waktu pengerjaan|langkah berikutnya)\s*:/i.test(line));
+  const scope = scopeLines
+    .map((line) => /^\d+\.\s/.test(line) ? line.replace(/^\d+\.\s*/, '• ') : line)
+    .join('\n')
+    .slice(0, 4000);
+  return {
+    area: areaMatch?.[1]?.replace(',', '.') || '',
+    package: packageLabel,
+    scope,
+    schedule,
+    totalFee,
+  };
+}
+
 function cleanWhatsappNumber(value: string) {
   const digits = value.replace(/\D/g, '');
   if (!digits) return '';
@@ -302,78 +365,46 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
     return null;
   }, [invoices, printReceiptPaymentId]);
 
-  const saveSettings = async () => {
-    if (!settings) return;
-    setBusy('settings');
+  const importFinalProposal = async () => {
+    setBusy('import-proposal');
     setError('');
     setNotice('');
     try {
-      const response = await authedFetch('/api/admin/invoice-settings', {
-        method: 'PATCH',
-        body: JSON.stringify({
-          billingName: settings.billing_name || '',
-          billingContact: settings.billing_contact || '',
-          billingAddress: settings.billing_address || '',
-        }),
-      });
+      const response = await authedFetch('/api/project-inquiries/' + inquiryId + '/proposal-drafts');
       const json = await response.json();
       if (!response.ok) {
-        setError(json.error || 'Gagal menyimpan pengaturan invoice.');
-      } else {
-        setSettings(json.data as InvoiceSettings);
-        setNotice('Pengaturan penagih tersimpan.');
+        setError(json.error || 'Proposal Final belum berhasil dimuat.');
+        return;
       }
-    } catch {
-      setError('Pengaturan belum berhasil disimpan.');
-    } finally {
-      setBusy('');
-    }
-  };
-
-  const uploadQris = async (event: ChangeEvent<HTMLInputElement>) => {
-    const input = event.currentTarget;
-    const file = input.files?.[0];
-    input.value = '';
-    if (!file) return;
-
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
-      setError('QRIS harus berupa gambar PNG, JPG, atau WebP.');
-      return;
-    }
-    if (file.size > 2 * 1024 * 1024) {
-      setError('Ukuran gambar QRIS maksimal 2 MB.');
-      return;
-    }
-
-    setBusy('qris');
-    setError('');
-    setNotice('');
-    try {
-      const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
-      const path = 'qris/qris-' + Date.now() + '.' + extension;
-      const supabase = createSupabaseBrowserClient();
-      const { error: uploadError } = await supabase.storage
-        .from('invoice-assets')
-        .upload(path, file, { contentType: file.type, cacheControl: '3600', upsert: false });
-
-      if (uploadError) {
-        setError('Gambar QRIS belum berhasil diunggah. Periksa koneksi dan izin admin.');
+      const drafts = Array.isArray(json.data) ? json.data as Array<{ status: string; version: number; draft_content: string; title?: string }> : [];
+      const finalDraft = drafts.filter((item) => item.status === 'final').sort((a, b) => b.version - a.version)[0];
+      if (!finalDraft) {
+        setError('Belum ada Proposal Final untuk inquiry ini. Tetapkan salah satu versi proposal menjadi Final terlebih dahulu.');
         return;
       }
 
-      const response = await authedFetch('/api/admin/invoice-settings', {
-        method: 'PATCH',
-        body: JSON.stringify({ qrisImagePath: path }),
-      });
-      const json = await response.json();
-      if (!response.ok) {
-        setError(json.error || 'Gambar terunggah, tetapi pengaturan QRIS belum tersimpan.');
-      } else {
-        setSettings(json.data as InvoiceSettings);
-        setNotice('Gambar QRIS tersimpan. Invoice baru dapat memakai gambar ini setelah disetujui.');
+      const parsed = parseFinalProposal(finalDraft.draft_content || '');
+      if (!parsed.area && !parsed.package && !parsed.scope && !parsed.schedule && !parsed.totalFee) {
+        setError('Data Proposal Final belum dapat dibaca otomatis. Periksa struktur isi proposal atau isi kesepakatan secara manual.');
+        return;
       }
+      if (parsed.area) setAgreedAreaInput(parsed.area);
+      if (parsed.package) setAgreedPackageInput(parsed.package);
+      if (parsed.scope) setAgreedScopeInput(parsed.scope);
+      if (parsed.schedule) setAgreedScheduleInput(parsed.schedule);
+      if (parsed.totalFee) setTotalFeeInput(parsed.totalFee);
+      setAgreementConfirmed(false);
+
+      const missing: string[] = [];
+      if (!parsed.area) missing.push('luas desain');
+      if (!parsed.package) missing.push('paket');
+      if (!parsed.scope) missing.push('lingkup pekerjaan');
+      if (!parsed.schedule) missing.push('jadwal');
+      if (!parsed.totalFee) missing.push('total biaya');
+      setNotice('Data diambil dari Proposal Final versi ' + finalDraft.version +
+        (missing.length ? '. Mohon lengkapi/periksa manual: ' + missing.join(', ') + '.' : '. Periksa semua isian sebelum menyimpan kesepakatan.'));
     } catch {
-      setError('Gambar QRIS belum berhasil diunggah.');
+      setError('Gagal mengambil Proposal Final. Silakan coba lagi.');
     } finally {
       setBusy('');
     }
@@ -565,8 +596,6 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
     return <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 text-sm text-white/60">Memuat workspace invoice dan pembayaran…</section>;
   }
 
-  const settingsQrisUrl = getQrisUrl(settings?.qris_image_path);
-
   return (
     <section className="space-y-6 rounded-2xl border border-[#D4AF37]/25 bg-white/[0.015] p-4 md:p-6">
       <header className="border-b border-white/10 pb-5">
@@ -582,67 +611,17 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
 
       <section className="space-y-4 rounded-xl border border-white/10 bg-black/20 p-4">
         <div>
-          <h3 className="text-base font-semibold text-white">Identitas penagih & QRIS Shopee</h3>
-          <p className="mt-1 text-xs leading-5 text-white/50">Informasi ini disimpan sebagai pengaturan bersama. QRIS dapat diunggah belakangan, tetapi invoice belum dapat disetujui sebelum QRIS tersedia.</p>
-        </div>
-        <div className="grid gap-4 md:grid-cols-2">
-          <div>
-            <label htmlFor="invoice-billing-name">Nama penagih / usaha</label>
-            <input
-              id="invoice-billing-name"
-              value={settings?.billing_name || ''}
-              onChange={(event) => setSettings((current) => current ? { ...current, billing_name: event.target.value } : current)}
-              placeholder="Nama yang dicantumkan pada invoice"
-            />
-          </div>
-          <div>
-            <label htmlFor="invoice-billing-contact">Kontak penagih</label>
-            <input
-              id="invoice-billing-contact"
-              value={settings?.billing_contact || ''}
-              onChange={(event) => setSettings((current) => current ? { ...current, billing_contact: event.target.value } : current)}
-              placeholder="Email atau nomor WhatsApp"
-            />
-          </div>
-          <div className="md:col-span-2">
-            <label htmlFor="invoice-billing-address">Alamat / informasi tambahan (opsional)</label>
-            <textarea
-              id="invoice-billing-address"
-              rows={2}
-              value={settings?.billing_address || ''}
-              onChange={(event) => setSettings((current) => current ? { ...current, billing_address: event.target.value } : current)}
-              placeholder="Alamat usaha atau informasi penagih jika diperlukan"
-            />
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <button type="button" onClick={saveSettings} disabled={busy === 'settings' || !settings} className="rounded-lg bg-[#D4AF37] px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-black disabled:opacity-50">
-            {busy === 'settings' ? 'Menyimpan…' : 'Simpan Identitas'}
-          </button>
-          <div className="min-w-[240px] flex-1">
-            <label htmlFor="invoice-qris-upload">Gambar QRIS Shopee (PNG/JPG/WebP, maks. 2 MB)</label>
-            <input id="invoice-qris-upload" type="file" accept="image/png,image/jpeg,image/webp" onChange={uploadQris} disabled={busy === 'qris'} />
-          </div>
-        </div>
-        {settingsQrisUrl ? (
-          <div className="flex flex-wrap items-center gap-4 rounded-lg border border-white/10 p-3">
-            <img src={settingsQrisUrl} alt="QRIS Shopee yang tersimpan" className="h-28 w-28 rounded-md bg-white object-contain p-2" />
-            <div className="text-sm text-white/70">
-              <p className="font-semibold text-white">QRIS tersimpan</p>
-              <p className="mt-1 text-xs text-white/50">Gambar ini akan digunakan pada invoice yang disetujui berikutnya. Invoice lama tetap memakai salinan pengaturan saat disetujui.</p>
-              {busy === 'qris' ? <p className="mt-2 text-xs text-[#D4AF37]">Mengunggah QRIS…</p> : null}
-            </div>
-          </div>
-        ) : (
-          <p className="rounded-lg border border-amber-300/20 bg-amber-300/5 p-3 text-xs leading-5 text-amber-100/80">QRIS belum diunggah. Anda tetap bisa menyusun draf invoice, tetapi persetujuan invoice akan terkunci sampai QRIS resmi tersedia.</p>
-        )}
-        <p className="text-xs leading-5 text-white/45">Catatan pajak pada invoice saat ini: “Pajak tidak ditambahkan pada invoice ini.” Ini bukan pernyataan bahwa usaha otomatis bebas dari kewajiban pajak.</p>
-      </section>
-
-      <section className="space-y-4 rounded-xl border border-white/10 bg-black/20 p-4">
-        <div>
           <h3 className="text-base font-semibold text-white">Konfirmasi kesepakatan proyek</h3>
           <p className="mt-1 text-xs leading-5 text-white/50">Lengkapi rincian final yang disetujui klien sebelum membuat invoice. Catat referensi persetujuan tertulis, misalnya tanggal atau konteks percakapan WhatsApp. Ini adalah catatan admin, bukan pengiriman pesan otomatis.</p>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#D4AF37]/25 bg-[#D4AF37]/5 p-3">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-white">Isi otomatis dari Proposal Final</p>
+            <p className="mt-1 text-xs leading-5 text-white/55">Mengambil data dari versi berstatus Final. Data hanya mengisi formulir dan tidak langsung disimpan.</p>
+          </div>
+          <button type="button" onClick={importFinalProposal} disabled={busy === 'import-proposal'} className="rounded-lg bg-[#D4AF37] px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-black disabled:opacity-50">
+            {busy === 'import-proposal' ? 'Mengambil data…' : 'Ambil Data dari Proposal Final'}
+          </button>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           <div>
