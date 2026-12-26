@@ -183,6 +183,15 @@
     margin-top: 10px !important;
   }
 
+  .invoice-paper-package {
+    margin-top: 4px !important;
+    font-size: 9pt !important;
+  }
+
+  .invoice-paper-package strong {
+    font-weight: 700;
+  }
+
   .invoice-paper-table {
     width: 100%;
     margin-top: 20px;
