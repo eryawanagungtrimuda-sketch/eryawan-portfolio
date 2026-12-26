@@ -989,6 +989,7 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
               {printInvoice.client_email_snapshot && printInvoice.client_email_snapshot.trim().toLowerCase() !== (printInvoice.billing_contact_snapshot || settings?.billing_contact || '').trim().toLowerCase() ? <p>{printInvoice.client_email_snapshot}</p> : null}
               {printInvoice.client_whatsapp_snapshot ? <p>{printInvoice.client_whatsapp_snapshot}</p> : null}
               <p className="invoice-paper-project">Proyek / layanan: {printInvoice.project_label_snapshot}</p>
+              {profile?.agreed_package ? <p className="invoice-paper-package"><strong>Paket desain:</strong> {profile.agreed_package}</p> : null}
             </div>
             <table className="invoice-paper-table">
               <thead><tr><th>Deskripsi</th><th>Nilai proyek</th><th>Termin</th><th>Jumlah tagihan</th></tr></thead>
