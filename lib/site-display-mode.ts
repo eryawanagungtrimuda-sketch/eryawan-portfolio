@@ -1,8 +1,10 @@
+import { unstable_noStore as noStore } from 'next/cache';
 import { createSupabaseAdminClient } from '@/lib/supabase-admin';
 
 export type SiteDisplayMode = 'career' | 'business';
 
 export async function getSiteDisplayMode(): Promise<SiteDisplayMode> {
+  noStore();
   const supabase = createSupabaseAdminClient();
   if (!supabase) return 'business';
 
