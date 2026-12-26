@@ -965,10 +965,14 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
         <div id="invoice-print-root" className="hidden">
           <div className="invoice-paper">
             <div className="invoice-paper-header">
-              <div>
-                <img src="/ea-monogram.svg" alt="Logo EA Eryawan Agung" className="invoice-paper-logo" />
-                <p className="invoice-paper-kicker">INVOICE</p>
-                <h1>{printInvoice.billing_name_snapshot || settings?.billing_name || 'Eryawan Agung'}</h1>
+              <div className="invoice-paper-issuer">
+                <div className="invoice-paper-brand">
+                  <img src="/ea-monogram.svg" alt="Logo EA Eryawan Agung" className="invoice-paper-logo" loading="eager" decoding="sync" />
+                  <div className="invoice-paper-brand-copy">
+                    <p className="invoice-paper-kicker">INVOICE</p>
+                    <h1>{printInvoice.billing_name_snapshot || settings?.billing_name || 'Eryawan Agung'}</h1>
+                  </div>
+                </div>
                 {printInvoice.billing_contact_snapshot || settings?.billing_contact ? <p>{printInvoice.billing_contact_snapshot || settings?.billing_contact}</p> : null}
                 {printInvoice.billing_address_snapshot || settings?.billing_address ? <p>{printInvoice.billing_address_snapshot || settings?.billing_address}</p> : null}
               </div>
@@ -982,7 +986,7 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
             <div className="invoice-paper-section">
               <p className="invoice-paper-label">Ditagihkan kepada</p>
               <h2>{printInvoice.client_name_snapshot}</h2>
-              {printInvoice.client_email_snapshot ? <p>{printInvoice.client_email_snapshot}</p> : null}
+              {printInvoice.client_email_snapshot && printInvoice.client_email_snapshot.trim().toLowerCase() !== (printInvoice.billing_contact_snapshot || settings?.billing_contact || '').trim().toLowerCase() ? <p>{printInvoice.client_email_snapshot}</p> : null}
               {printInvoice.client_whatsapp_snapshot ? <p>{printInvoice.client_whatsapp_snapshot}</p> : null}
               <p className="invoice-paper-project">Proyek / layanan: {printInvoice.project_label_snapshot}</p>
             </div>
