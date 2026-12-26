@@ -255,6 +255,7 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
   const [paymentNotes, setPaymentNotes] = useState('');
   const [reminderEdits, setReminderEdits] = useState<Record<string, { subject: string; message_body: string }>>({});
   const [printInvoiceId, setPrintInvoiceId] = useState<string | null>(null);
+  const [printQrisFailed, setPrintQrisFailed] = useState(false);
   const [printReceiptPaymentId, setPrintReceiptPaymentId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState('');
@@ -318,13 +319,48 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
 
   useEffect(() => {
     if (!printInvoiceId && !printReceiptPaymentId) return;
+    let cancelled = false;
     const onAfterPrint = () => {
       setPrintInvoiceId(null);
       setPrintReceiptPaymentId(null);
     };
     window.addEventListener('afterprint', onAfterPrint);
-    window.print();
-    return () => window.removeEventListener('afterprint', onAfterPrint);
+
+    const printWhenImagesReady = async () => {
+      const rootId = printInvoiceId ? 'invoice-print-root' : 'receipt-print-root';
+      const root = document.getElementById(rootId);
+      const images = Array.from(root?.querySelectorAll('img') || []);
+      await Promise.all(images.map(async (image) => {
+        if (!image.complete) {
+          await new Promise<void>((resolve) => {
+            let finished = false;
+            const finish = () => {
+              if (finished) return;
+              finished = true;
+              image.removeEventListener('load', finish);
+              image.removeEventListener('error', finish);
+              window.clearTimeout(timeout);
+              resolve();
+            };
+            const timeout = window.setTimeout(finish, 8000);
+            image.addEventListener('load', finish, { once: true });
+            image.addEventListener('error', finish, { once: true });
+            if (image.complete) finish();
+          });
+        }
+        if (image.complete && image.naturalWidth > 0 && typeof image.decode === 'function') {
+          try { await image.decode(); } catch { /* Keep the print flow available if an image cannot decode. */ }
+        }
+      }));
+      await new Promise<void>((resolve) => window.requestAnimationFrame(() => window.requestAnimationFrame(() => resolve())));
+      if (!cancelled) window.print();
+    };
+
+    void printWhenImagesReady();
+    return () => {
+      cancelled = true;
+      window.removeEventListener('afterprint', onAfterPrint);
+    };
   }, [printInvoiceId, printReceiptPaymentId]);
 
   const getQrisUrl = useCallback((path: string | null | undefined) => {
@@ -772,7 +808,7 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
                   <button type="button" onClick={() => invoiceAction(invoice, 'approve')} disabled={isBusy} className="rounded-lg bg-emerald-300 px-3 py-2 text-xs font-bold text-black disabled:opacity-50">Setujui Invoice</button>
                 ) : null}
                 {availableToSend || invoice.invoice_status === 'sent' ? (
-                  <button type="button" onClick={() => setPrintInvoiceId(invoice.id)} className="rounded-lg border border-white/20 px-3 py-2 text-xs font-semibold text-white hover:border-[#D4AF37]/60">Simpan PDF / Cetak</button>
+                  <button type="button" onClick={() => { setPrintQrisFailed(false); setPrintInvoiceId(invoice.id); }} className="rounded-lg border border-white/20 px-3 py-2 text-xs font-semibold text-white hover:border-[#D4AF37]/60">Simpan PDF / Cetak</button>
                 ) : null}
                 {availableToSend ? (
                   <>
@@ -886,7 +922,7 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
           <div className="invoice-paper receipt-paper">
             <div className="invoice-paper-header">
               <div>
-                <img src="/ea-monogram.svg" alt="Logo EA Eryawan Agung" className="invoice-paper-logo" />
+                <img src="/ea-monogram.svg" alt="Logo EA Eryawan Agung" className="invoice-paper-logo" loading="eager" decoding="sync" />
                 <p className="invoice-paper-kicker">KUITANSI PEMBAYARAN</p>
                 <h1>{printReceipt.invoice.billing_name_snapshot || settings?.billing_name || 'Eryawan Agung'}</h1>
                 {printReceipt.invoice.billing_contact_snapshot || settings?.billing_contact ? <p>{printReceipt.invoice.billing_contact_snapshot || settings?.billing_contact}</p> : null}
@@ -929,10 +965,14 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
         <div id="invoice-print-root" className="hidden">
           <div className="invoice-paper">
             <div className="invoice-paper-header">
-              <div>
-                <img src="/ea-monogram.svg" alt="Logo EA Eryawan Agung" className="invoice-paper-logo" />
-                <p className="invoice-paper-kicker">INVOICE</p>
-                <h1>{printInvoice.billing_name_snapshot || settings?.billing_name || 'Eryawan Agung'}</h1>
+              <div className="invoice-paper-issuer">
+                <div className="invoice-paper-brand">
+                  <img src="/ea-monogram.svg" alt="Logo EA Eryawan Agung" className="invoice-paper-logo" loading="eager" decoding="sync" />
+                  <div className="invoice-paper-brand-copy">
+                    <p className="invoice-paper-kicker">INVOICE</p>
+                    <h1>{printInvoice.billing_name_snapshot || settings?.billing_name || 'Eryawan Agung'}</h1>
+                  </div>
+                </div>
                 {printInvoice.billing_contact_snapshot || settings?.billing_contact ? <p>{printInvoice.billing_contact_snapshot || settings?.billing_contact}</p> : null}
                 {printInvoice.billing_address_snapshot || settings?.billing_address ? <p>{printInvoice.billing_address_snapshot || settings?.billing_address}</p> : null}
               </div>
@@ -946,9 +986,10 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
             <div className="invoice-paper-section">
               <p className="invoice-paper-label">Ditagihkan kepada</p>
               <h2>{printInvoice.client_name_snapshot}</h2>
-              {printInvoice.client_email_snapshot ? <p>{printInvoice.client_email_snapshot}</p> : null}
+              {printInvoice.client_email_snapshot && printInvoice.client_email_snapshot.trim().toLowerCase() !== (printInvoice.billing_contact_snapshot || settings?.billing_contact || '').trim().toLowerCase() ? <p>{printInvoice.client_email_snapshot}</p> : null}
               {printInvoice.client_whatsapp_snapshot ? <p>{printInvoice.client_whatsapp_snapshot}</p> : null}
               <p className="invoice-paper-project">Proyek / layanan: {printInvoice.project_label_snapshot}</p>
+              {profile?.agreed_package ? <p className="invoice-paper-package"><strong>Paket desain:</strong> {profile.agreed_package}</p> : null}
             </div>
             <table className="invoice-paper-table">
               <thead><tr><th>Deskripsi</th><th>Nilai proyek</th><th>Termin</th><th>Jumlah tagihan</th></tr></thead>
@@ -962,7 +1003,7 @@ export default function AdminInvoiceWorkspace({ inquiryId }: { inquiryId: string
                 <p>Silakan pindai QRIS di samping. Pastikan nominal pembayaran sesuai dengan total tagihan.</p>
                 <p className="invoice-paper-tax">{printInvoice.tax_note_snapshot || 'Pajak tidak ditambahkan pada invoice ini.'}</p>
               </div>
-              {getQrisUrl(printInvoice.qris_image_path_snapshot) ? <img src={getQrisUrl(printInvoice.qris_image_path_snapshot)} alt="QRIS Shopee" /> : <div className="invoice-paper-no-qris">QRIS belum tersedia</div>}
+              {getQrisUrl(printInvoice.qris_image_path_snapshot) && !printQrisFailed ? <img src={getQrisUrl(printInvoice.qris_image_path_snapshot)} alt="QRIS Shopee" loading="eager" decoding="sync" onError={() => setPrintQrisFailed(true)} /> : <div className="invoice-paper-no-qris">{printQrisFailed ? "QRIS tidak dapat dimuat. Periksa Pengaturan Invoice." : "QRIS belum tersedia"}</div>}
             </div>
             <p className="invoice-paper-footer">Terima kasih atas kepercayaan Anda kepada Eryawan Agung.</p>
           </div>

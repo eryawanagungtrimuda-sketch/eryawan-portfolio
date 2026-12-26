@@ -99,29 +99,51 @@
   .invoice-paper-header {
     display: flex;
     justify-content: space-between;
+    align-items: flex-start;
     gap: 24px;
+    padding-bottom: 12px;
+    border-bottom: 3px solid #b99a45;
+  }
+
+  .invoice-paper-issuer {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .invoice-paper-brand {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 8px;
+  }
+
+  .invoice-paper-brand-copy {
+    min-width: 0;
   }
 
   .invoice-paper-logo {
-    float: left;
+    flex: 0 0 96px;
     display: block;
-    width: 72px;
-    height: 38px;
+    width: 96px;
+    height: 58px;
     object-fit: contain;
-    object-position: left center;
-    margin: 0 12px 8px 0;
+    object-position: center;
+    margin: 0;
   }
 
   .invoice-paper-kicker {
-    margin: 0 0 8px;
-    font-size: 10pt;
-    font-weight: 700;
-    letter-spacing: 0.18em;
+    margin: 0 0 5px;
+    color: #927323 !important;
+    font-size: 8pt;
+    font-weight: 800;
+    letter-spacing: 0.22em;
   }
 
   .invoice-paper h1 {
-    margin: 0 0 8px;
-    font-size: 20pt;
+    margin: 0;
+    font-size: 17pt;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
   }
 
   .invoice-paper p {
@@ -134,6 +156,7 @@
   }
 
   .invoice-paper-meta strong {
+    color: #927323 !important;
     font-size: 12pt;
   }
 
@@ -160,6 +183,15 @@
     margin-top: 10px !important;
   }
 
+  .invoice-paper-package {
+    margin-top: 4px !important;
+    font-size: 9pt !important;
+  }
+
+  .invoice-paper-package strong {
+    font-weight: 700;
+  }
+
   .invoice-paper-table {
     width: 100%;
     margin-top: 20px;
@@ -175,21 +207,27 @@
   }
 
   .invoice-paper-table th {
-    background: #f5f5f5 !important;
+    background: #f4f0e4 !important;
     font-weight: 700;
+    border-top: 1px solid #e1d7b7;
+    border-bottom: 1px solid #d4c18a;
   }
 
   .invoice-paper-total {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     margin-top: 8px;
-    padding: 14px 8px;
-    border-top: 2px solid #111111;
+    padding: 15px 12px;
+    border-top: 2px solid #b99a45;
+    border-bottom: 1px solid #e6dcc0;
+    background: #fbf8ef !important;
     font-size: 11pt;
   }
 
   .invoice-paper-total strong {
-    font-size: 14pt;
+    color: #80631b !important;
+    font-size: 16pt;
   }
 
   .invoice-paper-payment {
@@ -199,7 +237,9 @@
     gap: 24px;
     margin-top: 24px;
     padding: 16px;
-    border: 1px solid #dddddd;
+    border: 1px solid #d8c995;
+    border-radius: 4px;
+    background: #fcfaf4 !important;
     break-inside: avoid;
   }
 
@@ -209,8 +249,13 @@
   }
 
   .invoice-paper-payment img {
+    display: block;
+    flex: 0 0 150px;
     width: 150px;
     height: 150px;
+    padding: 5px;
+    border: 1px solid #dedede;
+    background: #ffffff !important;
     object-fit: contain;
   }
 
@@ -231,8 +276,11 @@
   }
 
   .invoice-paper-footer {
-    margin-top: 24px !important;
-    color: #555555 !important;
+    margin-top: 28px !important;
+    padding-top: 10px;
+    border-top: 1px solid #e5e0d2;
+    color: #666666 !important;
+    font-size: 8pt !important;
     text-align: center;
   }
 
