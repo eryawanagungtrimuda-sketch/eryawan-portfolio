@@ -6,6 +6,7 @@ import { SITE_URL, absoluteUrl } from '@/lib/site-url';
 import './globals.css';
 import './portfolio-teaser.css';
 import Script from 'next/script';
+import { getSiteDisplayMode } from '@/lib/site-display-mode';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -58,10 +59,12 @@ export const viewport: Viewport = {
   colorScheme: 'dark',
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const siteMode = await getSiteDisplayMode();
   return (
     <html lang="id">
       <body
+        data-site-mode={siteMode}
         style={{
           ['--font-inter' as string]: 'Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif',
           ['--font-display' as string]: 'Belleza, Inter, ui-sans-serif, system-ui, sans-serif',
