@@ -704,3 +704,9 @@ body[data-site-mode='career'] #contact > div.relative > div.mx-auto.max-w-6xl > 
 body[data-site-mode='career'] #contact > div.relative > div.mx-auto.max-w-6xl > p.mx-auto.mt-5 {
   display: none !important;
 }
+
+
+/* Explicit markers keep business-only homepage copy out of Career mode. */
+body[data-site-mode='career'] [data-site-business-only='true'] {
+  display: none !important;
+}
