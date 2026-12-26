@@ -695,3 +695,12 @@ body[data-site-mode='career'] a[href^='/layanan?'] {
 body[data-site-mode='career'] nav li:has(> a[href='/layanan']) {
   display: none !important;
 }
+
+
+/* Career mode: remove the homepage collaboration pitch while retaining professional contact icons and footer. */
+body[data-site-mode='career'] #contact > div.relative > div.mx-auto.max-w-6xl > p,
+body[data-site-mode='career'] #contact > div.relative > div.mx-auto.max-w-6xl > h2,
+body[data-site-mode='career'] #contact > div.relative > div.mx-auto.max-w-6xl > div.mx-auto.mt-10,
+body[data-site-mode='career'] #contact > div.relative > div.mx-auto.max-w-6xl > p.mx-auto.mt-5 {
+  display: none !important;
+}
