@@ -3,6 +3,7 @@ import AdminAuthGuard from '@/components/admin-auth-guard';
 import AdminDashboardCMS from '@/components/admin-dashboard-cms';
 import AdminLogoutButton from '@/components/admin-logout-button';
 import AdminCvAccessRequests from '@/components/admin-cv-access-requests';
+import AdminSiteDisplayMode from '@/components/admin-site-display-mode';
 
 export default function AdminDashboardPage() {
   return (
@@ -39,11 +40,15 @@ export default function AdminDashboardPage() {
                 <Link href="/admin/invoice-settings" className="rounded-2xl border border-[#D4AF37]/25 px-4 py-2 font-mono text-[10px] font-black uppercase tracking-[0.16em] text-[#D4AF37] transition duration-300 hover:border-[#D4AF37]/55">
                   Pengaturan Invoice
                 </Link>
+                <Link href="/admin/site-display-mode" className="rounded-2xl border border-[#D4AF37]/25 px-4 py-2 font-mono text-[10px] font-black uppercase tracking-[0.16em] text-[#D4AF37] transition duration-300 hover:border-[#D4AF37]/55">
+                  Mode Website
+                </Link>
               </div>
             </div>
             <AdminLogoutButton />
           </div>
 
+          <AdminSiteDisplayMode />
           <AdminCvAccessRequests />
           <AdminDashboardCMS />
         </div>
