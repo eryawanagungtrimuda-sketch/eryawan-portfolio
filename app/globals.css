@@ -683,3 +683,15 @@ body {
     animation: none;
   }
 }
+
+
+/* Career mode hides business acquisition links without changing page layouts. */
+body[data-site-mode='career'] a[href^='/mulai-project'],
+body[data-site-mode='career'] a[href='/layanan'],
+body[data-site-mode='career'] a[href^='/layanan?'] {
+  display: none !important;
+}
+
+body[data-site-mode='career'] nav li:has(> a[href='/layanan']) {
+  display: none !important;
+}
