@@ -3,6 +3,7 @@ import AdminAuthGuard from '@/components/admin-auth-guard';
 import AdminDashboardCMS from '@/components/admin-dashboard-cms';
 import AdminLogoutButton from '@/components/admin-logout-button';
 import AdminCvAccessRequests from '@/components/admin-cv-access-requests';
+import AdminSiteDisplayMode from '@/components/admin-site-display-mode';
 
 export default function AdminDashboardPage() {
   return (
@@ -44,6 +45,7 @@ export default function AdminDashboardPage() {
             <AdminLogoutButton />
           </div>
 
+          <AdminSiteDisplayMode />
           <AdminCvAccessRequests />
           <AdminDashboardCMS />
         </div>

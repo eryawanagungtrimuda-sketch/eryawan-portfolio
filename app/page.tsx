@@ -699,23 +699,23 @@ export default async function Home() {
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_18%,rgba(200,169,81,0.042),transparent_30%)]" />
         <div className="relative mx-auto max-w-7xl">
           <div className="mx-auto max-w-6xl text-center">
-            <p className="font-mono text-[10px] font-black uppercase tracking-[0.52em] text-[#C8A951] md:text-[11px]">
+            <p data-site-business-only="true" className="font-mono text-[10px] font-black uppercase tracking-[0.52em] text-[#C8A951] md:text-[11px]">
               Ajukan Kolaborasi
             </p>
-            <h2 className="font-display mx-auto mt-6 max-w-5xl text-balance text-[2.05rem] font-normal italic leading-[1.22] sm:mt-8 sm:text-4xl tracking-[-0.025em] text-[#F4F1EA] md:text-5xl md:leading-[1.18] lg:text-6xl xl:text-[4.6rem] [@media_(min-width:900px)_and_(max-width:1280px)_and_(orientation:landscape)]:max-w-[min(100%,68rem)] [@media_(min-width:900px)_and_(max-width:1280px)_and_(orientation:landscape)]:text-[clamp(2.6rem,4vw,3.35rem)] [@media_(min-width:900px)_and_(max-width:1280px)_and_(orientation:landscape)]:leading-[1.14]">
+            <h2 data-site-business-only="true" className="font-display mx-auto mt-6 max-w-5xl text-balance text-[2.05rem] font-normal italic leading-[1.22] sm:mt-8 sm:text-4xl tracking-[-0.025em] text-[#F4F1EA] md:text-5xl md:leading-[1.18] lg:text-6xl xl:text-[4.6rem] [@media_(min-width:900px)_and_(max-width:1280px)_and_(orientation:landscape)]:max-w-[min(100%,68rem)] [@media_(min-width:900px)_and_(max-width:1280px)_and_(orientation:landscape)]:text-[clamp(2.6rem,4vw,3.35rem)] [@media_(min-width:900px)_and_(max-width:1280px)_and_(orientation:landscape)]:leading-[1.14]">
               Jika Anda membutuhkan desainer, opsinya banyak.<br className="hidden [@media_(min-width:1281px)]:block" /> Jika Anda membutuhkan mitra strategis, mari berdiskusi.
             </h2>
-            <p className="mx-auto mt-6 max-w-3xl font-sans text-base leading-[1.68] text-white/62 sm:mt-8 sm:text-lg md:text-2xl">
+            <p data-site-business-only="true" className="mx-auto mt-6 max-w-3xl font-sans text-base leading-[1.68] text-white/62 sm:mt-8 sm:text-lg md:text-2xl">
               Saya terbuka untuk peluang profesional dan kolaborasi proyek yang membutuhkan desain terarah, komunikasi jelas, dan hasil yang memberi dampak nyata.
             </p>
 
-            <div className="mx-auto mt-10 grid max-w-3xl gap-3 sm:mt-14 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,0.85fr)_minmax(0,0.85fr)]">
+            <div data-site-business-only="true" className="mx-auto mt-10 grid max-w-3xl gap-3 sm:mt-14 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,0.85fr)_minmax(0,0.85fr)]">
               <TrackedLink href="/mulai-project" eventName="cta_click" eventProps={{ source: "homepage_final", label: "ajukan_kolaborasi", href_type: "internal" }} data-cta="homepage-final-collaboration" className="inline-flex min-h-10 max-w-full items-center justify-center rounded-full bg-[#C8A951] px-5 py-3.5 text-center font-mono text-[0.78rem] font-semibold uppercase tracking-[0.1em] premium-interactive transition-all duration-300 ease-out text-[#080807] shadow-[0_18px_42px_rgba(200,169,81,0.12)] hover:bg-[#D7BD72] hover:bg-white/5 active:translate-y-0 active:scale-[0.98] active:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/55 focus-visible:ring-offset-2 focus-visible:ring-offset-[#080807] w-full sm:px-6 sm:py-5 sm:text-sm sm:tracking-[0.14em]">Mulai Percakapan</TrackedLink>
               <a href="/karya" className="inline-flex min-h-10 items-center justify-center rounded-full border border-white/16 px-5 py-3.5 text-center font-mono text-[0.72rem] font-bold uppercase tracking-[0.12em] text-white/68 transition hover:border-[#C8A951]/45 hover:bg-[#C8A951]/10 hover:text-[#C8A951] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/55 focus-visible:ring-offset-2 focus-visible:ring-offset-[#080807] sm:py-5">Lihat Karya</a>
               <a href="/wawasan" className="inline-flex min-h-10 items-center justify-center rounded-full border border-white/16 px-5 py-3.5 text-center font-mono text-[0.72rem] font-bold uppercase tracking-[0.12em] text-white/68 transition hover:border-[#C8A951]/45 hover:bg-[#C8A951]/10 hover:text-[#C8A951] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/55 focus-visible:ring-offset-2 focus-visible:ring-offset-[#080807] sm:py-5">Baca Wawasan</a>
             </div>
 
-            <p className="mx-auto mt-5 max-w-2xl font-sans text-sm leading-7 text-white/50 sm:mt-6">
+            <p data-site-business-only="true" className="mx-auto mt-5 max-w-2xl font-sans text-sm leading-7 text-white/50 sm:mt-6">
               Portfolio desain interior dan arsitektur hunian yang menampilkan karya, wawasan, dan proses berpikir desain berbasis keputusan. Diskusi awal dapat dimulai dari konteks ruang, kebutuhan aktivitas, dan arah desain.
             </p>
 
