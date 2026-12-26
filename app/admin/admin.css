@@ -101,22 +101,38 @@
     justify-content: space-between;
     align-items: flex-start;
     gap: 24px;
-    padding-bottom: 10px;
+    padding-bottom: 12px;
     border-bottom: 3px solid #b99a45;
   }
 
+  .invoice-paper-issuer {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .invoice-paper-brand {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 8px;
+  }
+
+  .invoice-paper-brand-copy {
+    min-width: 0;
+  }
+
   .invoice-paper-logo {
-    float: left;
+    flex: 0 0 96px;
     display: block;
-    width: 82px;
-    height: 46px;
+    width: 96px;
+    height: 58px;
     object-fit: contain;
-    object-position: left center;
-    margin: 0 12px 8px 0;
+    object-position: center;
+    margin: 0;
   }
 
   .invoice-paper-kicker {
-    margin: 0 0 8px;
+    margin: 0 0 5px;
     color: #927323 !important;
     font-size: 8pt;
     font-weight: 800;
@@ -124,9 +140,9 @@
   }
 
   .invoice-paper h1 {
-    margin: 0 0 8px;
-    font-size: 18pt;
-    line-height: 1.2;
+    margin: 0;
+    font-size: 17pt;
+    line-height: 1.18;
     letter-spacing: -0.025em;
   }
 
